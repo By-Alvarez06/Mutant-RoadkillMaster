@@ -20,6 +20,10 @@ var best_distance_meters: float = 0.0
 
 var _car: CarController = null
 var _camera: CarCamera = null
+var _vfx_pool: Node = null
+var _hitstop_timer: float = 0.0
+var _hitstop_duration: float = 0.035
+var _hitstop_scale: float = 0.15
 var _combo_window_sec: float = 2.0
 var _tip_recovery_deg_per_sec: float = 45.0
 var _debug_damage_amount: float = 25.0
@@ -50,9 +54,10 @@ var _rock_recover_deg_per_sec: float = 100.0
 var _rock_extra_jumper_mult: float = 0.55
 
 
-func initialize(car: CarController, camera: CarCamera) -> void:
+func initialize(car: CarController, camera: CarCamera, vfx: Node = null) -> void:
 	_car = car
 	_camera = camera
+	_vfx_pool = vfx
 	_load_config()
 
 	if not EventBus.corner_turn_executed.is_connected(_on_corner_turn_executed):
@@ -73,6 +78,7 @@ func reset_run() -> void:
 	_game_over_pending = false
 	_game_over_delay_timer = 0.0
 	_crash_reason = &""
+	_hitstop_timer = 0.0
 	_rock_phase = RockPhase.IDLE
 	_rock_active_side = 0
 	_rock_last_side = 0
@@ -106,12 +112,41 @@ func step_combat(delta: float) -> void:
 			_emit_run_ended()
 
 
-func handle_obstacle_frontal_hit(_obs: Obstacle, _dx: float) -> void:
+func trigger_hitstop(duration_sec: float = -1.0) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	_hitstop_timer = duration_sec if duration_sec > 0.0 else _hitstop_duration
+
+
+func get_effective_delta(raw_delta: float) -> float:
+	if _hitstop_timer > 0.0:
+		_hitstop_timer = maxf(0.0, _hitstop_timer - raw_delta)
+		return raw_delta * _hitstop_scale
+	return raw_delta
+
+
+func add_bonus_coins(amount: int) -> void:
+	if amount > 0:
+		run_coins += amount
+
+
+func handle_obstacle_frontal_hit(obs: Obstacle, _dx: float) -> void:
 	if _car == null:
 		return
 	var took_dmg: bool = _car.apply_damage(1, &"ByObstacle", false)
-	if took_dmg and _camera != null:
-		_camera.add_trauma(0.65)
+	if took_dmg:
+		if _camera != null:
+			_camera.add_trauma(0.65)
+		trigger_hitstop()
+		if _vfx_pool != null and _vfx_pool.has_method("spawn_burst") and obs != null:
+			_vfx_pool.spawn_burst(&"impact_spark", obs.global_position + Vector3(0.0, 1.0, 0.0), 0.7, 3.0, Color(1.0, 0.55, 0.15, 1.0), 0.25)
+
+
+func handle_obstacle_boost_smash(obs: Obstacle) -> void:
+	if _camera != null:
+		_camera.add_trauma(0.32)
+	if _vfx_pool != null and _vfx_pool.has_method("spawn_burst") and obs != null:
+		_vfx_pool.spawn_burst(&"boost_smash", obs.global_position + Vector3(0.0, 1.0, 0.0), 1.0, 4.2, Color(1.0, 0.45, 0.10, 1.0), 0.30)
 
 
 ## Exclusive obstacle side-scrape rule: guardrail scraping does NOT eject mutants.
@@ -147,6 +182,9 @@ func handle_bomber_explosion(bomber: Mutant) -> void:
 	var is_lethal: bool = bomber.damage >= 999.0
 	var dmg: int = int(bomber.damage) if is_lethal else maxi(1, int(bomber.damage))
 	_car.apply_damage(dmg, &"ByExplosion", is_lethal)
+	if _vfx_pool != null and _vfx_pool.has_method("spawn_burst"):
+		_vfx_pool.spawn_burst(&"explosion_burst", bomber.global_position + Vector3(0.0, 1.0, 0.0), 1.2, 5.5 if is_lethal else 4.0, Color(1.0, 0.35, 0.05, 1.0), 0.35)
+	trigger_hitstop(0.05)
 	if _camera != null:
 		_camera.add_trauma(0.95 if is_lethal else 0.75)
 
@@ -385,3 +423,7 @@ func _load_config() -> void:
 	_rock_recover_deg_per_sec = float(s.get("rock_recover_deg_per_sec", _rock_recover_deg_per_sec))
 	_rock_extra_jumper_mult = float(s.get("rock_extra_jumper_mult", _rock_extra_jumper_mult))
 	_perfect_rewards = cfg.get("perfect_rewards", {}) as Dictionary
+	var pw: Dictionary = DataManager.get_powerups_config()
+	var gf: Dictionary = pw.get("game_feel", {}) as Dictionary
+	_hitstop_duration = float(gf.get("hitstop_sec", _hitstop_duration))
+	_hitstop_scale = float(gf.get("hitstop_time_scale", _hitstop_scale))

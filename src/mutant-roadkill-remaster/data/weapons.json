@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "bullet_pool_size": 48,
+  "bullet_speed": 650.0,
+  "bullet_lifetime": 0.5,
+  "in_car_aim_angle_deg": 50.0,
+  "on_car_aim_angle_deg": 25.0,
+  "in_car_levels": [
+    {
+      "level": 1,
+      "id": "pistol",
+      "display_name": "Pistol",
+      "rpm": 150.0,
+      "ammo": 20,
+      "damage": 10.0,
+      "reload_sec": 2.0
+    },
+    {
+      "level": 2,
+      "id": "pistol2",
+      "display_name": "Medium Pistol",
+      "rpm": 150.0,
+      "ammo": 24,
+      "damage": 13.0,
+      "reload_sec": 2.0
+    },
+    {
+      "level": 3,
+      "id": "Riotgun",
+      "display_name": "Twin Pistols",
+      "rpm": 150.0,
+      "ammo": 24,
+      "damage": 20.0,
+      "reload_sec": 2.0
+    },
+    {
+      "level": 4,
+      "id": "Riotgun2",
+      "display_name": "Shotgun",
+      "rpm": 150.0,
+      "ammo": 26,
+      "damage": 30.0,
+      "reload_sec": 2.0
+    },
+    {
+      "level": 5,
+      "id": "shortgun",
+      "display_name": "Dbl Barrel Shotgun",
+      "rpm": 110.0,
+      "ammo": 20,
+      "damage": 50.0,
+      "reload_sec": 4.0
+    },
+    {
+      "level": 6,
+      "id": "shortgun2",
+      "display_name": "Full Riot Shotgun",
+      "rpm": 110.0,
+      "ammo": 20,
+      "damage": 75.0,
+      "reload_sec": 4.0
+    }
+  ],
+  "on_car_levels": [
+    {
+      "level": 1,
+      "id": "machinegun_01",
+      "display_name": "Light MG",
+      "rpm": 360.0,
+      "ammo": 55,
+      "damage": 12.0,
+      "reload_sec": 3.0,
+      "range_m": 70.0
+    },
+    {
+      "level": 2,
+      "id": "machinegun_02",
+      "display_name": "Light MG II",
+      "rpm": 360.0,
+      "ammo": 60,
+      "damage": 15.0,
+      "reload_sec": 3.0,
+      "range_m": 70.0
+    },
+    {
+      "level": 3,
+      "id": "machinegun_03",
+      "display_name": "Twin MG",
+      "rpm": 320.0,
+      "ammo": 110,
+      "damage": 11.0,
+      "reload_sec": 3.0,
+      "range_m": 70.0
+    },
+    {
+      "level": 4,
+      "id": "machinegun_04",
+      "display_name": "Twin MG II",
+      "rpm": 320.0,
+      "ammo": 120,
+      "damage": 15.0,
+      "reload_sec": 3.0,
+      "range_m": 70.0
+    },
+    {
+      "level": 5,
+      "id": "machinegun_05",
+      "display_name": "Gatling Gun",
+      "rpm": 420.0,
+      "ammo": 70,
+      "damage": 45.0,
+      "reload_sec": 2.0,
+      "range_m": 75.0
+    },
+    {
+      "level": 6,
+      "id": "machinegun_06",
+      "display_name": "Heavy Gatling",
+      "rpm": 420.0,
+      "ammo": 70,
+      "damage": 75.0,
+      "reload_sec": 2.0,
+      "range_m": 70.0
+    }
+  ]
+}

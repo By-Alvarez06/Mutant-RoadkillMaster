@@ -38,6 +38,13 @@ func prewarm(pool_id: StringName, scene: PackedScene, count: int, parent: Node) 
 
 
 ## Acquires an instance from the free list; falls back to emergency allocation if exhausted.
+func has_available(pool_id: StringName) -> bool:
+	if not _available.has(pool_id):
+		return false
+	var avail_list: Array[PoolableNode3D] = _available[pool_id] as Array[PoolableNode3D]
+	return not avail_list.is_empty()
+
+
 func acquire(pool_id: StringName) -> PoolableNode3D:
 	if not _available.has(pool_id):
 		push_error("PoolManager: Pool '%s' was not prewarmed." % pool_id)

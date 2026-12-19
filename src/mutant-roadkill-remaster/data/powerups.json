@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "energy_meter": {
+    "thresholds": [60.0, 90.0, 100.0, 110.0, 110.0, 110.0, 110.0, 110.0, 110.0, 110.0],
+    "energy_per_hundred_m": 1.0,
+    "fast_meter_multiplier": 1.5
+  },
+  "roulette_weights": [
+    { "id": "shock", "weight": 25.0 },
+    { "id": "in_car_weapon", "weight": 20.0 },
+    { "id": "on_car_weapon", "weight": 20.0 },
+    { "id": "nitro_box", "weight": 15.0 },
+    { "id": "money_bag", "weight": 10.0 }
+  ],
+  "collectibles": {
+    "pool_size": 24,
+    "normal_interval_m": 260.0,
+    "pickup_radius": 1.5,
+    "guaranteed_zones": [
+      {
+        "name": "claw_vally",
+        "min_distance": 4800.0,
+        "max_distance": 6000.0,
+        "interval_m": 500.0,
+        "kind": "shock"
+      },
+      {
+        "name": "claw_reward_goldbag",
+        "min_distance": 6100.0,
+        "max_distance": 6500.0,
+        "interval_m": 400.0,
+        "kind": "money_bag"
+      },
+      {
+        "name": "bomb_zone",
+        "min_distance": 7500.0,
+        "max_distance": 8600.0,
+        "interval_m": 500.0,
+        "kind": "on_car_weapon"
+      }
+    ]
+  },
+  "nitrogen_levels": [
+    { "level": 1, "energy": 140.0, "expend_per_sec": 20.0, "duration_sec": 7.0, "speed_mult": 1.0, "assisted_corner_dist": 26.0 },
+    { "level": 2, "energy": 160.0, "expend_per_sec": 20.0, "duration_sec": 8.0, "speed_mult": 1.1, "assisted_corner_dist": 26.0 },
+    { "level": 3, "energy": 180.0, "expend_per_sec": 20.0, "duration_sec": 9.0, "speed_mult": 1.1, "assisted_corner_dist": 26.0 },
+    { "level": 4, "energy": 200.0, "expend_per_sec": 20.0, "duration_sec": 10.0, "speed_mult": 1.2, "assisted_corner_dist": 26.0 },
+    { "level": 5, "energy": 220.0, "expend_per_sec": 20.0, "duration_sec": 11.0, "speed_mult": 1.2, "assisted_corner_dist": 26.0 },
+    { "level": 6, "energy": 250.0, "expend_per_sec": 20.0, "duration_sec": 12.5, "speed_mult": 1.2, "assisted_corner_dist": 26.0 }
+  ],
+  "shock_levels": [
+    { "level": 1, "damage": 9.0, "duration_sec": 4.0, "pulse_interval_sec": 0.4, "near_radius_m": 12.0 },
+    { "level": 2, "damage": 10.0, "duration_sec": 5.5, "pulse_interval_sec": 0.4, "near_radius_m": 12.0 },
+    { "level": 3, "damage": 11.0, "duration_sec": 6.0, "pulse_interval_sec": 0.4, "near_radius_m": 12.0 },
+    { "level": 4, "damage": 12.0, "duration_sec": 6.5, "pulse_interval_sec": 0.4, "near_radius_m": 12.0 },
+    { "level": 5, "damage": 18.0, "duration_sec": 8.5, "pulse_interval_sec": 0.4, "near_radius_m": 12.0 },
+    { "level": 6, "damage": 22.0, "duration_sec": 10.0, "pulse_interval_sec": 0.4, "near_radius_m": 12.0 }
+  ],
+  "coin_bag_levels": [
+    { "level": 1, "coins": 50 },
+    { "level": 2, "coins": 200 },
+    { "level": 3, "coins": 300 },
+    { "level": 4, "coins": 400 },
+    { "level": 5, "coins": 500 },
+    { "level": 6, "coins": 600 }
+  ],
+  "repair_kit_levels": [
+    { "level": 1, "heal_hp": 1, "delay_sec": 1.0, "interval_activations": 10 },
+    { "level": 2, "heal_hp": 1, "delay_sec": 1.0, "interval_activations": 9 },
+    { "level": 3, "heal_hp": 1, "delay_sec": 1.0, "interval_activations": 8 },
+    { "level": 4, "heal_hp": 1, "delay_sec": 1.0, "interval_activations": 7 },
+    { "level": 5, "heal_hp": 1, "delay_sec": 1.0, "interval_activations": 6 },
+    { "level": 6, "heal_hp": 1, "delay_sec": 1.0, "interval_activations": 5 }
+  ],
+  "super_bomb": {
+    "damage": 1200.0,
+    "radius_m": 100.0,
+    "duration_sec": 1.0,
+    "debug_start_charges": 3
+  },
+  "game_feel": {
+    "hitstop_sec": 0.035,
+    "hitstop_time_scale": 0.15,
+    "vfx_pool_size": 64,
+    "nitro_fov_bonus": 7.0
+  }
+}

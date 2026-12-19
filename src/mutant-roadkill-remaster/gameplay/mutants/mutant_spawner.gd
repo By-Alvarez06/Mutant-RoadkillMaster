@@ -175,6 +175,10 @@ func get_active_count() -> int:
 	return _active_mutants.size()
 
 
+func get_active_mutants() -> Array[Mutant]:
+	return _active_mutants
+
+
 func _try_spawn_ahead(mutant_id: StringName, dist_ahead: float, local_x: float, car: CarController, track_gen: TrackGenerator, obs_spawner: ObstacleSpawner) -> bool:
 	if track_gen == null:
 		return false

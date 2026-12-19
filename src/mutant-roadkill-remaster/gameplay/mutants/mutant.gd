@@ -236,7 +236,7 @@ func take_damage(amount: float, hurt_type: StringName, car: CarController, comba
 		var s_dir: float = float(attached_side) if attached_side != 0 else 1.0
 		var vel: Vector3 = fwd * 12.0 + right * (s_dir * 16.0) + Vector3(0.0, 11.0, 0.0)
 		var was_windup: bool = (state == MutantState.ATTACK_WINDUP)
-		kill_and_throw(hurt_type, vel, combat_mgr, was_windup)
+		kill_and_throw(hurt_type, vel, combat_mgr, was_windup, car)
 		return true
 	return false
 
@@ -352,6 +352,10 @@ func _step_ground(delta: float, car: CarController, combat_mgr: Node) -> bool:
 	if archetype == &"bomber":
 		var hit_r: float = 0.85 * scale_factor
 		if absf(dz) <= (car_hl + hit_r) and absf(dx) <= (car_hw + hit_r):
+			if car.is_invulnerable():
+				var boost_launch: Vector3 = fwd * (car.current_speed * 0.85 + 18.0) + right * (signf(dx) * 14.0) + Vector3(0.0, 14.0, 0.0)
+				kill_and_throw(&"strike", boost_launch, combat_mgr, false, car)
+				return false
 			if not car.is_crashed and combat_mgr != null and combat_mgr.has_method("handle_bomber_explosion"):
 				combat_mgr.handle_bomber_explosion(self)
 			state = MutantState.DEAD

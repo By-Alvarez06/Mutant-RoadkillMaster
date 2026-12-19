@@ -84,6 +84,11 @@ layout_mode = 2
 focus_mode = 0
 text = "Dmg Mutant [K]"
 
+[node name="BtnSuperBomb" type="Button" parent="SafeRoot/TopRow/ActionButtons"]
+layout_mode = 2
+focus_mode = 0
+text = "Super Bomb [B]"
+
 [node name="BtnRestart" type="Button" parent="SafeRoot/TopRow/ActionButtons"]
 layout_mode = 2
 focus_mode = 0

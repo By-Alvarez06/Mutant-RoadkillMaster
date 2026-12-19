@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/vfx/vfx_effect.gd" id="1_vfx"]
+
+[sub_resource type="SphereMesh" id="Mesh_VfxSphere"]
+radius = 0.5
+height = 1.0
+radial_segments = 10
+rings = 5
+
+[node name="VfxEffect" type="Node3D"]
+script = ExtResource("1_vfx")
+pool_id = &"vfx_effect"
+
+[node name="BurstMesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_VfxSphere")

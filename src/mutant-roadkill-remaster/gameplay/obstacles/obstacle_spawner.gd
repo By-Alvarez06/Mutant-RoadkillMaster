@@ -92,7 +92,10 @@ func step_obstacles(delta: float, car: CarController, combat_mgr: Node) -> void:
 					_detach_from_chunk_map(obs)
 					var side_sign: float = 1.0 if dx >= 0.0 else -1.0
 					obs.launch_from_hit(fwd, right, side_sign, car.current_speed)
-					if combat_mgr != null and combat_mgr.has_method("handle_obstacle_frontal_hit"):
+					if car.is_invulnerable():
+						if combat_mgr != null and combat_mgr.has_method("handle_obstacle_boost_smash"):
+							combat_mgr.handle_obstacle_boost_smash(obs)
+					elif combat_mgr != null and combat_mgr.has_method("handle_obstacle_frontal_hit"):
 						combat_mgr.handle_obstacle_frontal_hit(obs, dx)
 				elif absf(dx) <= (sum_hw + _scrape_margin) and not obs.scraped_by_player:
 					obs.scraped_by_player = true
@@ -137,6 +140,21 @@ func apply_origin_shift(delta_shift: Vector3) -> void:
 
 func get_active_count() -> int:
 	return _active_obstacles.size()
+
+
+func launch_obstacles_in_radius(center: Vector3, radius: float, fwd: Vector3, right: Vector3) -> int:
+	var rad_sq: float = radius * radius
+	var count: int = 0
+	for obs: Obstacle in _active_obstacles:
+		if obs != null and not obs.is_in_pool() and obs.state == Obstacle.ObstacleState.IDLE:
+			var dx: float = obs.global_position.x - center.x
+			var dz: float = obs.global_position.z - center.z
+			if (dx * dx + dz * dz) <= rad_sq:
+				_detach_from_chunk_map(obs)
+				var sgn: float = 1.0 if dx >= 0.0 else -1.0
+				obs.launch_from_hit(fwd, right, sgn, 75.0)
+				count += 1
+	return count
 
 
 func get_current_difficulty_tier(dist_m: float) -> String:

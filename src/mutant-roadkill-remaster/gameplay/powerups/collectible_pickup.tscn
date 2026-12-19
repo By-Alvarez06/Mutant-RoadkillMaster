@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/powerups/collectible_pickup.gd" id="1_pick"]
+
+[sub_resource type="BoxMesh" id="Mesh_PickupCrate"]
+size = Vector3(1.5, 1.5, 1.5)
+
+[sub_resource type="BoxShape3D" id="Shape_PickupArea"]
+size = Vector3(2.0, 2.0, 2.0)
+
+[node name="CollectiblePickup" type="Node3D"]
+script = ExtResource("1_pick")
+pool_id = &"collectible_pickup"
+
+[node name="VisualPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+
+[node name="CrateMesh" type="MeshInstance3D" parent="VisualPivot"]
+mesh = SubResource("Mesh_PickupCrate")
+
+[node name="KindLabel" type="Label3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+billboard = 1
+pixel_size = 0.0085
+text = "NITRO"
+font_size = 42
+outline_size = 10
+
+[node name="PickupArea" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickupArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("Shape_PickupArea")

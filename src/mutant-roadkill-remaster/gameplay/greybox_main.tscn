@@ -9,6 +9,10 @@
 [ext_resource type="Script" path="res://gameplay/mutants/mutant_spawner.gd" id="7_mut_sp"]
 [ext_resource type="Script" path="res://gameplay/combat/combat_manager.gd" id="8_combat"]
 [ext_resource type="PackedScene" path="res://ui/game_over_overlay.tscn" id="9_go"]
+[ext_resource type="Script" path="res://gameplay/powerups/collectible_spawner.gd" id="10_col"]
+[ext_resource type="Script" path="res://gameplay/vfx/vfx_pool.gd" id="11_vfx"]
+[ext_resource type="Script" path="res://gameplay/weapons/weapon_system.gd" id="12_wpn"]
+[ext_resource type="Script" path="res://gameplay/powerups/powerup_manager.gd" id="13_pw"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_Main"]
 sky_top_color = Color(0.45, 0.52, 0.64, 1)
@@ -50,8 +54,20 @@ script = ExtResource("6_obs_sp")
 [node name="MutantSpawner" type="Node3D" parent="WorldRoot"]
 script = ExtResource("7_mut_sp")
 
+[node name="CollectibleSpawner" type="Node3D" parent="WorldRoot"]
+script = ExtResource("10_col")
+
+[node name="VfxPool" type="Node3D" parent="WorldRoot"]
+script = ExtResource("11_vfx")
+
 [node name="CombatManager" type="Node" parent="."]
 script = ExtResource("8_combat")
+
+[node name="WeaponSystem" type="Node3D" parent="."]
+script = ExtResource("12_wpn")
+
+[node name="PowerUpManager" type="Node" parent="."]
+script = ExtResource("13_pw")
 
 [node name="CarController" parent="." instance=ExtResource("3_car")]
 

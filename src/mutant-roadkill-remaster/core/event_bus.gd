@@ -24,3 +24,13 @@ signal enemy_detached(mutant_id: StringName, slot_index: int, reason: StringName
 signal enemy_killed(mutant_id: StringName, hurt_type: StringName, coin_reward: int, energy_reward: float)
 signal combo_updated(combo_count: int, time_remaining: float)
 signal run_ended(summary: Dictionary)
+
+# SPEC-003: Weapons, Power-Ups, Energy Meter, Collectibles, and Game Feel
+signal energy_changed(current_energy: float, max_energy: float, fill_tier: int)
+signal powerup_roulette_awarded(reward_id: StringName, level: int)
+signal powerup_activated(powerup_id: StringName, duration_or_ammo: float)
+signal powerup_ended(powerup_id: StringName)
+signal weapon_fired(weapon_type: StringName, ammo_left: int, ammo_max: int)
+signal weapon_ammo_changed(weapon_type: StringName, ammo_left: int, ammo_max: int)
+signal super_bomb_triggered(origin: Vector3, kills_in_blast: int)
+signal collectible_picked(kind_id: StringName)

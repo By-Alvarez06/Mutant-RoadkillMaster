@@ -21,6 +21,8 @@ EventBus="*res://core/event_bus.gd"
 DataManager="*res://core/data_manager.gd"
 InputManager="*res://core/input_manager.gd"
 PoolManager="*res://core/pool_manager.gd"
+AudioManager="*res://core/audio_manager.gd"
+HapticsManager="*res://core/haptics_manager.gd"
 
 [display]
 

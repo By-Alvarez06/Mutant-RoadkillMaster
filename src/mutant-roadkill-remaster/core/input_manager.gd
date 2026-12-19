@@ -248,6 +248,9 @@ func _ensure_input_actions() -> void:
 	_bind_key_action(&"debug_spawn_bomber", [KEY_3])
 	_bind_key_action(&"debug_spawn_regen", [KEY_4])
 	_bind_key_action(&"debug_spawn_bigbomb", [KEY_5])
+	_bind_key_action(&"debug_super_bomb", [KEY_B])
+	_bind_key_action(&"debug_cycle_upgrade", [KEY_U])
+	_bind_key_action(&"debug_trigger_powerup", [KEY_G])
 	_bind_key_action(&"debug_restart", [KEY_R])
 	_bind_key_action(&"pause", [KEY_ESCAPE])
 

@@ -7,6 +7,8 @@ const TRACK_CONFIG_PATH: String = "res://data/track_config.json"
 const CONTROLS_CONFIG_PATH: String = "res://data/controls_config.json"
 const OBSTACLES_PATH: String = "res://data/obstacles.json"
 const MUTANTS_PATH: String = "res://data/mutants.json"
+const WEAPONS_PATH: String = "res://data/weapons.json"
+const POWERUPS_PATH: String = "res://data/powerups.json"
 
 var _vehicles_by_id: Dictionary = {}
 var _vehicle_ids: Array[StringName] = []
@@ -17,6 +19,8 @@ var _obstacles_config: Dictionary = {}
 var _mutants_config: Dictionary = {}
 var _mutants_by_id: Dictionary = {}
 var _mutant_ids: Array[StringName] = []
+var _weapons_config: Dictionary = {}
+var _powerups_config: Dictionary = {}
 var _loaded: bool = false
 
 
@@ -34,6 +38,8 @@ func reload_all() -> void:
 	_mutants_config.clear()
 	_mutants_by_id.clear()
 	_mutant_ids.clear()
+	_weapons_config.clear()
+	_powerups_config.clear()
 	_loaded = false
 
 	var vehicles_root: Dictionary = _load_json_dict(VEHICLES_PATH)
@@ -41,8 +47,10 @@ func reload_all() -> void:
 	var controls_root: Dictionary = _load_json_dict(CONTROLS_CONFIG_PATH)
 	var obstacles_root: Dictionary = _load_json_dict(OBSTACLES_PATH)
 	var mutants_root: Dictionary = _load_json_dict(MUTANTS_PATH)
+	var weapons_root: Dictionary = _load_json_dict(WEAPONS_PATH)
+	var powerups_root: Dictionary = _load_json_dict(POWERUPS_PATH)
 
-	if vehicles_root.is_empty() or track_root.is_empty() or controls_root.is_empty() or obstacles_root.is_empty() or mutants_root.is_empty():
+	if vehicles_root.is_empty() or track_root.is_empty() or controls_root.is_empty() or obstacles_root.is_empty() or mutants_root.is_empty() or weapons_root.is_empty() or powerups_root.is_empty():
 		push_error("DataManager: Failed to load one or more required JSON configs.")
 		return
 
@@ -56,11 +64,17 @@ func reload_all() -> void:
 		return
 	if not _validate_mutants_config(mutants_root):
 		return
+	if not _validate_weapons_config(weapons_root):
+		return
+	if not _validate_powerups_config(powerups_root):
+		return
 
 	_track_config = track_root
 	_controls_config = controls_root
 	_obstacles_config = obstacles_root
 	_mutants_config = mutants_root
+	_weapons_config = weapons_root
+	_powerups_config = powerups_root
 	_loaded = true
 
 
@@ -110,6 +124,46 @@ func get_mutant_data(mutant_id: StringName) -> Dictionary:
 		return _mutants_by_id[mutant_id]
 	push_warning("DataManager: Unknown mutant_id '%s'." % mutant_id)
 	return {}
+
+
+func get_weapons_config() -> Dictionary:
+	return _weapons_config
+
+
+func get_powerups_config() -> Dictionary:
+	return _powerups_config
+
+
+func get_in_car_weapon_level(level: int) -> Dictionary:
+	return _get_level_entry(_weapons_config.get("in_car_levels", []) as Array, level)
+
+
+func get_on_car_weapon_level(level: int) -> Dictionary:
+	return _get_level_entry(_weapons_config.get("on_car_levels", []) as Array, level)
+
+
+func get_nitrogen_level(level: int) -> Dictionary:
+	return _get_level_entry(_powerups_config.get("nitrogen_levels", []) as Array, level)
+
+
+func get_shock_level(level: int) -> Dictionary:
+	return _get_level_entry(_powerups_config.get("shock_levels", []) as Array, level)
+
+
+func get_coin_bag_amount(level: int) -> int:
+	var entry: Dictionary = _get_level_entry(_powerups_config.get("coin_bag_levels", []) as Array, level)
+	return int(entry.get("coins", 50))
+
+
+func get_repair_kit_level(level: int) -> Dictionary:
+	return _get_level_entry(_powerups_config.get("repair_kit_levels", []) as Array, level)
+
+
+func _get_level_entry(levels: Array, level: int) -> Dictionary:
+	if levels.is_empty():
+		return {}
+	var idx: int = clampi(level - 1, 0, levels.size() - 1)
+	return levels[idx] as Dictionary
 
 
 func _load_json_dict(path: String) -> Dictionary:
@@ -215,4 +269,25 @@ func _validate_mutants_config(root: Dictionary) -> bool:
 	if _mutant_ids.is_empty():
 		push_error("DataManager: mutants.json contains 0 mutants.")
 		return false
+	return true
+
+
+func _validate_weapons_config(root: Dictionary) -> bool:
+	var required: Array[String] = ["bullet_pool_size", "bullet_speed", "bullet_lifetime", "in_car_levels", "on_car_levels"]
+	for key: String in required:
+		if not root.has(key):
+			push_error("DataManager: weapons.json missing required key '%s'." % key)
+			return false
+	if (root["in_car_levels"] as Array).size() < 6 or (root["on_car_levels"] as Array).size() < 6:
+		push_error("DataManager: weapons.json must define 6 levels for in_car and on_car weapons.")
+		return false
+	return true
+
+
+func _validate_powerups_config(root: Dictionary) -> bool:
+	var required: Array[String] = ["energy_meter", "roulette_weights", "collectibles", "nitrogen_levels", "shock_levels", "coin_bag_levels", "repair_kit_levels", "super_bomb", "game_feel"]
+	for key: String in required:
+		if not root.has(key):
+			push_error("DataManager: powerups.json missing required key '%s'." % key)
+			return false
 	return true

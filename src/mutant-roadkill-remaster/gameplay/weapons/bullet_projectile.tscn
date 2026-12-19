@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/weapons/bullet_projectile.gd" id="1_bul"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_Bullet"]
+albedo_color = Color(1, 0.92, 0.25, 1)
+emission_enabled = true
+emission = Color(1, 0.8, 0.15, 1)
+emission_energy_multiplier = 2.5
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="Mesh_Bullet"]
+material = SubResource("Mat_Bullet")
+size = Vector3(0.14, 0.14, 1.6)
+
+[node name="BulletProjectile" type="Node3D"]
+script = ExtResource("1_bul")
+pool_id = &"bullet_projectile"
+
+[node name="TracerMesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_Bullet")

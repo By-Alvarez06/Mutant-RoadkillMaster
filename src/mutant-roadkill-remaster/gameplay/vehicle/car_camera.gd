@@ -29,6 +29,8 @@ var _smoothed_yaw: float = 0.0
 var _smoothed_look_target: Vector3 = Vector3.ZERO
 var _shake_timer: float = 0.0
 var _shake_strength: float = 0.0
+var _nitro_cam_blend: float = 0.0
+var _nitro_fov_bonus: float = 7.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -55,6 +57,7 @@ func reset_camera() -> void:
 	fov = _fov_base
 	_shake_timer = 0.0
 	_shake_strength = 0.0
+	_nitro_cam_blend = 0.0
 
 
 func add_trauma(amount: float) -> void:
@@ -102,14 +105,22 @@ func _physics_process(delta: float) -> void:
 	if global_position.distance_squared_to(_smoothed_look_target) > 0.01:
 		look_at(_smoothed_look_target + shake_vec, Vector3.UP)
 
+	var nitro_goal: float = 1.0 if _target.is_nitro_active else 0.0
+	_nitro_cam_blend = move_toward(_nitro_cam_blend, nitro_goal, 4.0 * delta)
+
 	var speed_t: float = clampf((_target.current_speed - _fov_speed_min) / maxf(1.0, _fov_speed_max - _fov_speed_min), 0.0, 1.0)
-	var target_fov: float = lerpf(_fov_base, _fov_max, speed_t)
+	var target_fov: float = lerpf(_fov_base, _fov_max, speed_t) + _nitro_fov_bonus * _nitro_cam_blend
 	fov = lerpf(fov, target_fov, clampf(6.0 * delta, 0.0, 1.0))
 
 
 func _compute_desired_position(yaw_rad: float) -> Vector3:
 	var basis_yaw: Basis = Basis(Vector3.UP, yaw_rad)
-	var world_offset: Vector3 = basis_yaw * _follow_offset
+	var effective_offset: Vector3 = _follow_offset
+	if _nitro_cam_blend > 0.001 and _target != null:
+		var nitro_z: float = maxf(_follow_offset.z, _target.get_nitro_camera_distance() * 0.72)
+		effective_offset.z = lerpf(_follow_offset.z, nitro_z, _nitro_cam_blend)
+		effective_offset.y = lerpf(_follow_offset.y, _follow_offset.y + 1.2, _nitro_cam_blend)
+	var world_offset: Vector3 = basis_yaw * effective_offset
 	var base_pos: Vector3 = _target.global_position
 	if camera_mode == CameraMode.NORMAL:
 		var right: Vector3 = TrackChunk.heading_to_right(_target.heading_idx)

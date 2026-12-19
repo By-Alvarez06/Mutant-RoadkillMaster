@@ -24,6 +24,8 @@ var is_crashed: bool = false
 var max_hp: int = 2
 var current_hp: int = 2
 var is_invulnerable_boost: bool = false
+var is_nitro_active: bool = false
+var nitro_speed_mult: float = 1.0
 
 # Vehicle stats loaded from vehicles.json
 var _display_name: String = "Old Muscle"
@@ -33,6 +35,9 @@ var _speed_grades: Array = []
 var _current_grade_idx: int = 0
 var _car_width: float = 2.4
 var _car_length: float = 5.15
+var _nitro_max_speed: float = 70.0
+var _nitro_camera_distance: float = 26.0
+var _passive_buff: StringName = &""
 
 # Damage, slowdown & mutant slots
 var _invuln_timer: float = 0.0
@@ -95,6 +100,7 @@ var _wheel_spin_rad: float = 0.0
 @onready var slot_lb: Marker3D = $VisualRoot/MonsterSlotLB
 @onready var slot_rf: Marker3D = $VisualRoot/MonsterSlotRF
 @onready var slot_rb: Marker3D = $VisualRoot/MonsterSlotRB
+@onready var turret_mount: Node3D = $VisualRoot/TurretMount
 
 
 func _ready() -> void:
@@ -122,6 +128,9 @@ func apply_vehicle_data(v_id: StringName) -> void:
 	_steer_max_deg = float(v_data.get("steer_max_deg", 30.0))
 	_angle_diff_curve_t = float(v_data.get("angle_diff_curve_t", 0.50))
 	_speed_grades = v_data.get("speed_grades", []) as Array
+	_nitro_max_speed = float(v_data.get("nitro_max_speed", 70.0))
+	_nitro_camera_distance = float(v_data.get("nitro_camera_distance", 26.0))
+	_passive_buff = StringName(str(v_data.get("passive_buff", "")))
 
 	var dims: Dictionary = v_data.get("dimensions", {}) as Dictionary
 	var w: float = float(dims.get("width", 2.4))
@@ -198,7 +207,13 @@ func reset_run(v_id: StringName = &"") -> void:
 	cornering_state = CorneringState.NORMAL
 	mutant_tip_roll_deg = 0.0
 	is_crashed = false
+	is_invulnerable_boost = false
+	is_nitro_active = false
+	nitro_speed_mult = 1.0
 	_scrape_timer = 0.0
+	if turret_mount != null:
+		turret_mount.visible = false
+		turret_mount.rotation = Vector3.ZERO
 	_invuln_timer = 0.0
 	_slowdown_timer = 0.0
 	_slowdown_factor = 1.0
@@ -226,6 +241,51 @@ func reset_run(v_id: StringName = &"") -> void:
 
 func get_display_name() -> String:
 	return _display_name
+
+
+func get_nitro_max_speed() -> float:
+	return _nitro_max_speed
+
+
+func get_nitro_camera_distance() -> float:
+	return _nitro_camera_distance
+
+
+func has_fast_meter() -> bool:
+	return _passive_buff == &"fast_meter_fill"
+
+
+func is_invulnerable() -> bool:
+	return is_invulnerable_boost or is_nitro_active
+
+
+func set_nitro_state(active: bool, spd_mult: float = 1.0) -> void:
+	is_nitro_active = active
+	nitro_speed_mult = maxf(1.0, spd_mult) if active else 1.0
+
+
+func set_turret_visible(vis: bool, world_target: Vector3 = Vector3.ZERO) -> void:
+	if turret_mount == null:
+		return
+	turret_mount.visible = vis
+	if vis and world_target != Vector3.ZERO and visual_root != null:
+		var local_tgt: Vector3 = visual_root.to_local(world_target)
+		var local_dir: Vector3 = Vector3(local_tgt.x, 0.0, local_tgt.z) - Vector3(turret_mount.position.x, 0.0, turret_mount.position.z)
+		if local_dir.length_squared() > 0.01:
+			turret_mount.rotation.y = atan2(-local_dir.x, -local_dir.z)
+	elif vis:
+		turret_mount.rotation.y = lerpf(turret_mount.rotation.y, 0.0, 0.15)
+
+
+func heal(amount: int) -> bool:
+	if is_crashed or amount <= 0 or current_hp >= max_hp:
+		return false
+	current_hp = mini(max_hp, current_hp + amount)
+	_hit_flash_timer = 0.25
+	if _chassis_mat != null:
+		_chassis_mat.albedo_color = Color(0.25, 1.0, 0.45, 1.0)
+	EventBus.player_hp_changed.emit(current_hp, max_hp)
+	return true
 
 
 func get_speed_grade_index() -> int:
@@ -263,7 +323,7 @@ func get_half_length() -> float:
 func apply_damage(amount: int, reason: StringName, bypass_invuln: bool = false) -> bool:
 	if is_crashed or amount <= 0:
 		return false
-	if is_invulnerable_boost:
+	if is_invulnerable():
 		return false
 	if not bypass_invuln and _invuln_timer > 0.0:
 		return false
@@ -288,7 +348,7 @@ func apply_damage(amount: int, reason: StringName, bypass_invuln: bool = false) 
 
 
 func trigger_flip_death() -> void:
-	if is_crashed or is_invulnerable_boost:
+	if is_crashed or is_invulnerable():
 		return
 	is_crashed = true
 	current_speed = 0.0
@@ -422,7 +482,11 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var target_spd: float = _get_grade_target_speed(distance_meters) * _slowdown_factor
-	current_speed = move_toward(current_speed, target_spd, _forward_accel * delta)
+	var accel_rate: float = _forward_accel
+	if is_nitro_active:
+		target_spd = maxf(target_spd, _nitro_max_speed * nitro_speed_mult)
+		accel_rate = _forward_accel * 3.0
+	current_speed = move_toward(current_speed, target_spd, accel_rate * delta)
 
 	if cornering_state == CorneringState.AUTO_CORNERING:
 		_step_auto_cornering(delta)
@@ -533,6 +597,10 @@ func _update_corner_detection() -> void:
 	if _dist_to_active_corner <= _corner_start_dist:
 		_set_corner_state(CorneringState.IN_LIVE_CORNER_ZONE, next_corner.allowed_turn_mask)
 		EventBus.corner_approached.emit(next_corner.allowed_turn_mask, _dist_to_active_corner)
+		if is_nitro_active and _dist_to_active_corner <= 26.0 and _dist_to_active_corner > _corner_dead_dist:
+			var auto_dir: int = -1 if next_corner.allows_direction(-1) else 1
+			EventBus.corner_turn_executed.emit(auto_dir, false)
+			_begin_auto_cornering(next_corner, auto_dir)
 		return
 
 	if _dist_to_active_corner <= _corner_alert_dist:
