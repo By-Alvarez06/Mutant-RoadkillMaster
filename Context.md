@@ -67,7 +67,7 @@ Todo el desarrollo se rige estrictamente por **Spec-Driven Development**. Antigr
   * Dirección principal por inclinación del dispositivo (acelerómetro/giroscopio con calibración y sensibilidad configurable).
   * Opción alternativa de controles táctiles (botones izquierda/derecha) para accesibilidad.
   * **Giro de 90° en intersecciones (*Swipe to Turn*):** Gesto *swipe* izquierda/derecha fiel al APK original para tomar curvas de 90° (izquierda, derecha e intersecciones en T) en zona urbana dentro de la ventana activa de giro.
-  * **Expulsión de mutantes adheridos:** Raspado lateral contra obstáculos o bordes de la carretera (*Scrape off mutants!*), además de disparos del arma del conductor, Nitro y descarga eléctrica (Shock).
+  * **Expulsión de mutantes adheridos:** Raspado lateral únicamente contra obstáculos en la calzada (*Scrape off mutants!*) y expulsión centrífuga al ejecutar un giro de 90° en dirección contraria al costado donde cuelga el mutante (además de disparos del arma del conductor, Nitro y descarga eléctrica en `SPEC-003`). El roce contra guardarraíles no expulsa mutantes.
   * **Abstracción de Input:** Todo control móvil debe estar mapeado a acciones abstractas que también funcionen con teclado/mouse en PC para facilitar pruebas rápidas.
 * **Generación Procedural de Carretera:**
   * Sistema modular por tramos (*chunks*) con tramos rectos, intersecciones de 90° (izquierda, derecha y T), transiciones entre biomas (Ciudad y Desierto) y generación controlada de obstáculos y puntos de *spawn*.
@@ -111,7 +111,7 @@ Cada fase se completa y valida antes de abrir la siguiente:
 * **`SPEC-001` — Arquitectura Base y Prototipo *Greybox*:**
   Configuración del proyecto, `InputManager` (teclado + *tilt* + *swipe* 90°), físicas arcade del vehículo, cámara trasera dinámica y generador infinito de tramos de carretera (rectas, intersecciones L/R/T y biomas) con *Object Pooling*.
 * **`SPEC-002` — Sistema de Combate, Obstáculos y Mutantes:**
-  Máquina de estados y *pooling* de enemigos, colisiones, daño a la armadura, mecánica de mutantes adheridos + raspado contra obstáculos/bordes para expulsarlos, *spawner* basado en distancia/dificultad y flujo de *Game Over*.
+  Máquina de estados y *pooling* de enemigos, colisiones, daño a la armadura, mecánica de mutantes adheridos + raspado únicamente contra obstáculos y expulsión centrífuga en giros de 90°, *spawner* basado en distancia/dificultad y flujo de *Game Over*.
 * **`SPEC-003` — Power-Ups, Armas y *Game Feel*:**
   Implementación de nitro, habilidades activas/pasivas, retroalimentación visual y táctil (*screen shake*, *hitstop* sutil, partículas, vibración háptica y audio reactivo).
 * **`SPEC-004` — Economía Offline, Garaje y UI Responsiva:**

@@ -242,6 +242,12 @@ func _ensure_input_actions() -> void:
 	_bind_key_action(&"debug_cycle_vehicle", [KEY_V])
 	_bind_key_action(&"debug_cycle_input_mode", [KEY_M])
 	_bind_key_action(&"debug_calibrate_tilt", [KEY_C])
+	_bind_key_action(&"debug_damage_mutant", [KEY_K])
+	_bind_key_action(&"debug_spawn_jumper", [KEY_1])
+	_bind_key_action(&"debug_spawn_claw", [KEY_2])
+	_bind_key_action(&"debug_spawn_bomber", [KEY_3])
+	_bind_key_action(&"debug_spawn_regen", [KEY_4])
+	_bind_key_action(&"debug_spawn_bigbomb", [KEY_5])
 	_bind_key_action(&"debug_restart", [KEY_R])
 	_bind_key_action(&"pause", [KEY_ESCAPE])
 

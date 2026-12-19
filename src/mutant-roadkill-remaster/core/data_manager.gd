@@ -5,12 +5,18 @@ extends Node
 const VEHICLES_PATH: String = "res://data/vehicles.json"
 const TRACK_CONFIG_PATH: String = "res://data/track_config.json"
 const CONTROLS_CONFIG_PATH: String = "res://data/controls_config.json"
+const OBSTACLES_PATH: String = "res://data/obstacles.json"
+const MUTANTS_PATH: String = "res://data/mutants.json"
 
 var _vehicles_by_id: Dictionary = {}
 var _vehicle_ids: Array[StringName] = []
 var _default_vehicle_id: StringName = &"car01"
 var _track_config: Dictionary = {}
 var _controls_config: Dictionary = {}
+var _obstacles_config: Dictionary = {}
+var _mutants_config: Dictionary = {}
+var _mutants_by_id: Dictionary = {}
+var _mutant_ids: Array[StringName] = []
 var _loaded: bool = false
 
 
@@ -24,13 +30,19 @@ func reload_all() -> void:
 	_vehicle_ids.clear()
 	_track_config.clear()
 	_controls_config.clear()
+	_obstacles_config.clear()
+	_mutants_config.clear()
+	_mutants_by_id.clear()
+	_mutant_ids.clear()
 	_loaded = false
 
 	var vehicles_root: Dictionary = _load_json_dict(VEHICLES_PATH)
 	var track_root: Dictionary = _load_json_dict(TRACK_CONFIG_PATH)
 	var controls_root: Dictionary = _load_json_dict(CONTROLS_CONFIG_PATH)
+	var obstacles_root: Dictionary = _load_json_dict(OBSTACLES_PATH)
+	var mutants_root: Dictionary = _load_json_dict(MUTANTS_PATH)
 
-	if vehicles_root.is_empty() or track_root.is_empty() or controls_root.is_empty():
+	if vehicles_root.is_empty() or track_root.is_empty() or controls_root.is_empty() or obstacles_root.is_empty() or mutants_root.is_empty():
 		push_error("DataManager: Failed to load one or more required JSON configs.")
 		return
 
@@ -40,9 +52,15 @@ func reload_all() -> void:
 		return
 	if not _validate_controls_config(controls_root):
 		return
+	if not _validate_obstacles_config(obstacles_root):
+		return
+	if not _validate_mutants_config(mutants_root):
+		return
 
 	_track_config = track_root
 	_controls_config = controls_root
+	_obstacles_config = obstacles_root
+	_mutants_config = mutants_root
 	_loaded = true
 
 
@@ -73,6 +91,25 @@ func get_track_config() -> Dictionary:
 
 func get_controls_config() -> Dictionary:
 	return _controls_config
+
+
+func get_obstacles_config() -> Dictionary:
+	return _obstacles_config
+
+
+func get_mutants_config() -> Dictionary:
+	return _mutants_config
+
+
+func get_all_mutant_ids() -> Array[StringName]:
+	return _mutant_ids.duplicate()
+
+
+func get_mutant_data(mutant_id: StringName) -> Dictionary:
+	if _mutants_by_id.has(mutant_id):
+		return _mutants_by_id[mutant_id]
+	push_warning("DataManager: Unknown mutant_id '%s'." % mutant_id)
+	return {}
 
 
 func _load_json_dict(path: String) -> Dictionary:
@@ -145,4 +182,37 @@ func _validate_controls_config(root: Dictionary) -> bool:
 		if not root.has(key):
 			push_error("DataManager: controls_config.json missing required key '%s'." % key)
 			return false
+	return true
+
+
+func _validate_obstacles_config(root: Dictionary) -> bool:
+	var required: Array[String] = ["collision", "pool_prewarm", "types", "difficulty_progression", "patterns"]
+	for key: String in required:
+		if not root.has(key):
+			push_error("DataManager: obstacles.json missing required key '%s'." % key)
+			return false
+	return true
+
+
+func _validate_mutants_config(root: Dictionary) -> bool:
+	var required: Array[String] = ["settings", "perfect_rewards", "drag_attack_levels", "start_ground_mutants", "special_spawns", "mutants", "wave_tiers"]
+	for key: String in required:
+		if not root.has(key):
+			push_error("DataManager: mutants.json missing required key '%s'." % key)
+			return false
+	var list: Array = root["mutants"] as Array
+	for item: Variant in list:
+		if not (item is Dictionary):
+			push_error("DataManager: Mutant entry must be Dictionary.")
+			return false
+		var m: Dictionary = item as Dictionary
+		var m_id: StringName = StringName(str(m.get("id", "")))
+		if m_id == &"" or not m.has("archetype") or not m.has("max_hp"):
+			push_error("DataManager: Invalid mutant entry '%s'." % m_id)
+			return false
+		_mutants_by_id[m_id] = m
+		_mutant_ids.append(m_id)
+	if _mutant_ids.is_empty():
+		push_error("DataManager: mutants.json contains 0 mutants.")
+		return false
 	return true

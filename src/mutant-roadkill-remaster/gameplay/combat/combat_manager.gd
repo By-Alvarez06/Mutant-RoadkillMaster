@@ -1,0 +1,387 @@
+class_name CombatManager
+extends Node
+
+## Coordinates combat events, obstacle scrapes, centrifugal corner ejections, combo window, and Game Over flow.
+
+enum RockPhase {
+	IDLE = 0,
+	PULLING = 1,
+	RECOVERING = 2,
+	RESTING = 3,
+}
+
+var run_kills: int = 0
+var run_coins: int = 0
+var run_energy: float = 0.0
+var combo_count: int = 0
+var combo_timer: float = 0.0
+var max_combo: int = 0
+var best_distance_meters: float = 0.0
+
+var _car: CarController = null
+var _camera: CarCamera = null
+var _combo_window_sec: float = 2.0
+var _tip_recovery_deg_per_sec: float = 45.0
+var _debug_damage_amount: float = 25.0
+var _perfect_rewards: Dictionary = {}
+var _game_over_pending: bool = false
+var _game_over_delay_timer: float = 0.0
+var _crash_reason: StringName = &""
+
+var _rock_phase: RockPhase = RockPhase.IDLE
+var _rock_active_side: int = 0
+var _rock_last_side: int = 0
+var _rock_timer: float = 0.0
+var _rock_duration: float = 1.0
+var _rock_peak_deg: float = 0.0
+var _rock_pause_duration: float = 0.95
+var _rock_stage_left: int = 0
+var _rock_stage_right: int = 0
+
+var _rock_angle_per_drag: float = 19.0
+var _rock_base_pull_sec: float = 1.0
+var _rock_pull_step_sec: float = 0.25
+var _rock_max_pull_sec: float = 2.2
+var _rock_base_pause_sec: float = 0.95
+var _rock_pause_decay_sec: float = 0.10
+var _rock_min_pause_sec: float = 0.45
+var _rock_both_sides_pause_scale: float = 0.72
+var _rock_recover_deg_per_sec: float = 100.0
+var _rock_extra_jumper_mult: float = 0.55
+
+
+func initialize(car: CarController, camera: CarCamera) -> void:
+	_car = car
+	_camera = camera
+	_load_config()
+
+	if not EventBus.corner_turn_executed.is_connected(_on_corner_turn_executed):
+		EventBus.corner_turn_executed.connect(_on_corner_turn_executed)
+	if not EventBus.perfect_action_triggered.is_connected(_on_perfect_action_triggered):
+		EventBus.perfect_action_triggered.connect(_on_perfect_action_triggered)
+	if not EventBus.player_crashed.is_connected(_on_player_crashed):
+		EventBus.player_crashed.connect(_on_player_crashed)
+
+
+func reset_run() -> void:
+	run_kills = 0
+	run_coins = 0
+	run_energy = 0.0
+	combo_count = 0
+	combo_timer = 0.0
+	max_combo = 0
+	_game_over_pending = false
+	_game_over_delay_timer = 0.0
+	_crash_reason = &""
+	_rock_phase = RockPhase.IDLE
+	_rock_active_side = 0
+	_rock_last_side = 0
+	_rock_timer = 0.0
+	_rock_duration = _rock_base_pull_sec
+	_rock_peak_deg = 0.0
+	_rock_pause_duration = _rock_base_pause_sec
+	_rock_stage_left = 0
+	_rock_stage_right = 0
+	EventBus.combo_updated.emit(0, 0.0)
+
+
+func step_combat(delta: float) -> void:
+	if _car == null:
+		return
+
+	if combo_count > 0:
+		combo_timer = maxf(0.0, combo_timer - delta)
+		if combo_timer <= 0.0:
+			combo_count = 0
+		EventBus.combo_updated.emit(combo_count, combo_timer)
+
+	# Pulsed, progressive, alternating lateral rocking when Jumpers are clinging.
+	if not _car.is_crashed:
+		_step_jumper_rocking(delta)
+
+	if _game_over_pending:
+		_game_over_delay_timer -= delta
+		if _game_over_delay_timer <= 0.0:
+			_game_over_pending = false
+			_emit_run_ended()
+
+
+func handle_obstacle_frontal_hit(_obs: Obstacle, _dx: float) -> void:
+	if _car == null:
+		return
+	var took_dmg: bool = _car.apply_damage(1, &"ByObstacle", false)
+	if took_dmg and _camera != null:
+		_camera.add_trauma(0.65)
+
+
+## Exclusive obstacle side-scrape rule: guardrail scraping does NOT eject mutants.
+func handle_obstacle_scrape(side: int, _obs: Obstacle) -> void:
+	if _car == null or _car.is_crashed:
+		return
+	var attached: Array[Node3D] = _car.get_attached_on_side(side)
+	if attached.is_empty():
+		return
+
+	var fwd: Vector3 = _car.get_forward_vector()
+	var right: Vector3 = _car.get_right_vector()
+	var any_break: bool = false
+	var ejected_count: int = 0
+
+	for node: Node3D in attached:
+		if node is Mutant:
+			var m: Mutant = node as Mutant
+			var is_break: bool = (m.state == Mutant.MutantState.ATTACK_WINDUP)
+			if is_break:
+				any_break = true
+			var vel: Vector3 = fwd * (_car.current_speed * 0.4 + 6.0) + right * (float(side) * 18.0) + Vector3(0.0, 10.0, 0.0)
+			m.kill_and_throw(&"obstacle", vel, self, is_break, _car)
+			ejected_count += 1
+
+	if ejected_count > 0 and not any_break:
+		EventBus.perfect_action_triggered.emit(&"scratch_mutant")
+
+
+func handle_bomber_explosion(bomber: Mutant) -> void:
+	if _car == null or bomber == null:
+		return
+	var is_lethal: bool = bomber.damage >= 999.0
+	var dmg: int = int(bomber.damage) if is_lethal else maxi(1, int(bomber.damage))
+	_car.apply_damage(dmg, &"ByExplosion", is_lethal)
+	if _camera != null:
+		_camera.add_trauma(0.95 if is_lethal else 0.75)
+
+
+func on_mutant_killed(m: Mutant, hurt_type: StringName, is_break_attack: bool) -> void:
+	if m == null:
+		return
+	run_kills += 1
+	run_coins += m.coin_reward
+	run_energy += m.energy_reward
+
+	combo_count += 1
+	combo_timer = _combo_window_sec
+	max_combo = maxi(max_combo, combo_count)
+	EventBus.combo_updated.emit(combo_count, combo_timer)
+
+	if is_break_attack:
+		EventBus.perfect_action_triggered.emit(&"break_attack")
+
+	EventBus.enemy_killed.emit(m.mutant_id, hurt_type, m.coin_reward, m.energy_reward)
+
+
+## Temporary debug helper [K]: damages first attached mutant to validate HP bars and _R regeneration.
+func debug_damage_first_attached() -> void:
+	if _car == null:
+		return
+	var attached: Array[Node3D] = _car.get_all_attached()
+	for node: Node3D in attached:
+		if node is Mutant:
+			(node as Mutant).take_damage(_debug_damage_amount, &"shoot", _car, self)
+			return
+
+
+func _on_corner_turn_executed(direction: int, _is_perfect: bool) -> void:
+	if _car == null or _car.is_crashed:
+		return
+	# Centrifugal ejection: turning left (-1) flings mutants clinging on right (+1), and vice-versa.
+	var ejected_side: int = -direction
+	var attached: Array[Node3D] = _car.get_attached_on_side(ejected_side)
+	if attached.is_empty():
+		return
+
+	var fwd: Vector3 = _car.get_forward_vector()
+	var right: Vector3 = _car.get_right_vector()
+	for node: Node3D in attached:
+		if node is Mutant:
+			var m: Mutant = node as Mutant
+			var is_break: bool = (m.state == Mutant.MutantState.ATTACK_WINDUP)
+			var vel: Vector3 = fwd * (_car.current_speed * 0.55 + 12.0) + right * (float(ejected_side) * 20.0) + Vector3(0.0, 12.0, 0.0)
+			m.kill_and_throw(&"thrown_out", vel, self, is_break, _car)
+
+
+func _on_perfect_action_triggered(action_id: StringName) -> void:
+	var reward: int = int(_perfect_rewards.get(String(action_id), 0))
+	run_coins += reward
+
+
+func _on_player_crashed(reason: StringName) -> void:
+	if _game_over_pending:
+		return
+	_crash_reason = reason
+	_game_over_pending = true
+	_game_over_delay_timer = 0.6
+
+
+func _emit_run_ended() -> void:
+	var dist_m: float = _car.distance_meters if _car != null else 0.0
+	best_distance_meters = maxf(best_distance_meters, dist_m)
+	var summary: Dictionary = {
+		"reason": _crash_reason,
+		"headline": _get_death_headline(_crash_reason),
+		"distance_meters": dist_m,
+		"distance_miles": dist_m / 1609.34,
+		"best_distance_meters": best_distance_meters,
+		"kills": run_kills,
+		"max_combo": max_combo,
+		"coins": run_coins,
+		"energy": run_energy,
+	}
+	EventBus.run_ended.emit(summary)
+
+
+func _get_death_headline(reason: StringName) -> String:
+	match reason:
+		&"ByJumper":
+			return "Flipped over!"
+		&"ByClaw":
+			return "The Claw strikes!"
+		&"ByExplosion":
+			return "Bombers explode on impact!"
+		&"ByObstacle":
+			return "Car needs more armor!"
+		&"ByCorner":
+			return "Missed the turn!"
+		_:
+			return "Wrecked!"
+
+
+func _get_hanging_jumpers_on_side(side: int) -> Array[Mutant]:
+	var result: Array[Mutant] = []
+	var attached: Array[Node3D] = _car.get_attached_on_side(side)
+	for node: Node3D in attached:
+		if node is Mutant:
+			var m: Mutant = node as Mutant
+			if m.archetype == &"jumper" and (m.state == Mutant.MutantState.HANG or m.state == Mutant.MutantState.ATTACK_WINDUP):
+				result.append(m)
+	return result
+
+
+func _start_next_rock_pull(left_jumpers: Array[Mutant], right_jumpers: Array[Mutant]) -> void:
+	var has_left: bool = not left_jumpers.is_empty()
+	var has_right: bool = not right_jumpers.is_empty()
+	if not has_left and not has_right:
+		_rock_phase = RockPhase.IDLE
+		_rock_active_side = 0
+		return
+
+	var next_side: int = 0
+	if has_left and has_right:
+		next_side = -_rock_last_side if _rock_last_side != 0 else -1
+	elif has_left:
+		next_side = -1
+	else:
+		next_side = 1
+
+	var side_list: Array[Mutant] = left_jumpers if next_side < 0 else right_jumpers
+	var stage: int = _rock_stage_left if next_side < 0 else _rock_stage_right
+
+	var max_mult: float = 1.5
+	for m: Mutant in side_list:
+		max_mult = maxf(max_mult, m.get_drag_multiplier_for_stage(stage))
+
+	var count_factor: float = 1.0 + _rock_extra_jumper_mult * float(maxi(0, side_list.size() - 1))
+	_rock_active_side = next_side
+	_rock_peak_deg = max_mult * count_factor * _rock_angle_per_drag
+	_rock_duration = minf(_rock_max_pull_sec, _rock_base_pull_sec + float(stage) * _rock_pull_step_sec)
+	_rock_timer = 0.0
+	_rock_phase = RockPhase.PULLING
+
+
+func _step_jumper_rocking(delta: float) -> void:
+	var left_jumpers: Array[Mutant] = _get_hanging_jumpers_on_side(-1)
+	var right_jumpers: Array[Mutant] = _get_hanging_jumpers_on_side(1)
+
+	if left_jumpers.is_empty():
+		_rock_stage_left = 0
+	if right_jumpers.is_empty():
+		_rock_stage_right = 0
+
+	if _car.cornering_state == CarController.CorneringState.AUTO_CORNERING:
+		_car.recover_tip_roll(_rock_recover_deg_per_sec, delta)
+		if _rock_phase == RockPhase.PULLING:
+			_rock_phase = RockPhase.RECOVERING
+			_rock_timer = 0.0
+			_rock_pause_duration = _rock_min_pause_sec
+		return
+
+	if left_jumpers.is_empty() and right_jumpers.is_empty():
+		_rock_phase = RockPhase.IDLE
+		_rock_active_side = 0
+		_rock_last_side = 0
+		_car.recover_tip_roll(_tip_recovery_deg_per_sec, delta)
+		return
+
+	match _rock_phase:
+		RockPhase.IDLE:
+			_start_next_rock_pull(left_jumpers, right_jumpers)
+		RockPhase.PULLING:
+			var active_list: Array[Mutant] = left_jumpers if _rock_active_side < 0 else right_jumpers
+			if active_list.is_empty():
+				_rock_phase = RockPhase.RECOVERING
+				_rock_timer = 0.0
+				_rock_pause_duration = _rock_min_pause_sec
+				return
+
+			_rock_timer += delta
+			var u: float = clampf(_rock_timer / maxf(0.1, _rock_duration), 0.0, 1.0)
+			if u < 0.62:
+				var ease_val: float = 1.0 - pow(1.0 - (u / 0.62), 3.0)
+				_car.set_tip_roll_deg(float(_rock_active_side) * (_rock_peak_deg * ease_val))
+			else:
+				if _rock_peak_deg >= 75.0:
+					_car.set_tip_roll_deg(float(_rock_active_side) * _rock_peak_deg)
+				else:
+					var tremor: float = sin(_rock_timer * 26.0) * 1.4
+					_car.set_tip_roll_deg(float(_rock_active_side) * maxf(0.0, _rock_peak_deg + tremor))
+
+			if _car.is_crashed:
+				return
+
+			if _rock_timer >= _rock_duration:
+				var finished_stage: int = 0
+				if _rock_active_side < 0:
+					_rock_stage_left += 1
+					finished_stage = _rock_stage_left
+				else:
+					_rock_stage_right += 1
+					finished_stage = _rock_stage_right
+				_rock_last_side = _rock_active_side
+				_rock_pause_duration = maxf(_rock_min_pause_sec, _rock_base_pause_sec - float(finished_stage - 1) * _rock_pause_decay_sec)
+				if not left_jumpers.is_empty() and not right_jumpers.is_empty():
+					_rock_pause_duration = maxf(0.3, _rock_pause_duration * _rock_both_sides_pause_scale)
+				_rock_phase = RockPhase.RECOVERING
+				_rock_timer = 0.0
+		RockPhase.RECOVERING:
+			_car.recover_tip_roll(_rock_recover_deg_per_sec, delta)
+			if absf(_car.mutant_tip_roll_deg) <= 0.25:
+				_car.mutant_tip_roll_deg = 0.0
+				if _camera != null:
+					_camera.add_trauma(0.1)
+				_rock_phase = RockPhase.RESTING
+				_rock_timer = 0.0
+		RockPhase.RESTING:
+			_car.mutant_tip_roll_deg = 0.0
+			_rock_timer += delta
+			if _rock_timer >= _rock_pause_duration:
+				_start_next_rock_pull(left_jumpers, right_jumpers)
+
+
+func _load_config() -> void:
+	if not DataManager.is_loaded():
+		return
+	var cfg: Dictionary = DataManager.get_mutants_config()
+	var s: Dictionary = cfg.get("settings", {}) as Dictionary
+	_combo_window_sec = float(s.get("combo_window_sec", _combo_window_sec))
+	_tip_recovery_deg_per_sec = float(s.get("tip_recovery_deg_per_sec", _tip_recovery_deg_per_sec))
+	_debug_damage_amount = float(s.get("debug_damage_amount", _debug_damage_amount))
+	_rock_angle_per_drag = float(s.get("rock_angle_per_drag", _rock_angle_per_drag))
+	_rock_base_pull_sec = float(s.get("rock_base_pull_sec", _rock_base_pull_sec))
+	_rock_pull_step_sec = float(s.get("rock_pull_step_sec", _rock_pull_step_sec))
+	_rock_max_pull_sec = float(s.get("rock_max_pull_sec", _rock_max_pull_sec))
+	_rock_base_pause_sec = float(s.get("rock_base_pause_sec", _rock_base_pause_sec))
+	_rock_pause_decay_sec = float(s.get("rock_pause_decay_sec", _rock_pause_decay_sec))
+	_rock_min_pause_sec = float(s.get("rock_min_pause_sec", _rock_min_pause_sec))
+	_rock_both_sides_pause_scale = float(s.get("rock_both_sides_pause_scale", _rock_both_sides_pause_scale))
+	_rock_recover_deg_per_sec = float(s.get("rock_recover_deg_per_sec", _rock_recover_deg_per_sec))
+	_rock_extra_jumper_mult = float(s.get("rock_extra_jumper_mult", _rock_extra_jumper_mult))
+	_perfect_rewards = cfg.get("perfect_rewards", {}) as Dictionary

@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/obstacles/obstacle.gd" id="1_obs"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_RustBody"]
+albedo_color = Color(0.42, 0.24, 0.18, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_Body"]
+material = SubResource("Mat_RustBody")
+size = Vector3(2.4, 0.9, 5.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_RustCab"]
+albedo_color = Color(0.28, 0.18, 0.15, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_Cab"]
+material = SubResource("Mat_RustCab")
+size = Vector3(1.9, 0.7, 2.3)
+
+[sub_resource type="BoxShape3D" id="Shape_ObsCar"]
+size = Vector3(2.4, 1.6, 5.2)
+
+[node name="ObsWreckedCar" type="Node3D"]
+script = ExtResource("1_obs")
+pool_id = &"obs_wrecked_car"
+half_width = 1.2
+half_length = 2.6
+
+[node name="BodyMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("Mesh_Body")
+
+[node name="CabMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.2)
+mesh = SubResource("Mesh_Cab")
+
+[node name="Collider" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("Shape_ObsCar")

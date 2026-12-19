@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "collision": {
+    "frontal_ratio": 0.65,
+    "scrape_margin": 1.25,
+    "corner_safe_margin_z": 15.0,
+    "min_clear_corridor_width": 5.5
+  },
+  "pool_prewarm": {
+    "obs_wrecked_car": 28,
+    "obs_wrecked_truck": 16,
+    "obs_concrete_barrier": 22,
+    "obs_road_barricade": 16
+  },
+  "types": {
+    "obs_wrecked_car": {
+      "scene_path": "res://gameplay/obstacles/obs_wrecked_car.tscn",
+      "half_width": 1.2,
+      "half_length": 2.6
+    },
+    "obs_wrecked_truck": {
+      "scene_path": "res://gameplay/obstacles/obs_wrecked_truck.tscn",
+      "half_width": 1.4,
+      "half_length": 4.25
+    },
+    "obs_concrete_barrier": {
+      "scene_path": "res://gameplay/obstacles/obs_concrete_barrier.tscn",
+      "half_width": 2.1,
+      "half_length": 0.6
+    },
+    "obs_road_barricade": {
+      "scene_path": "res://gameplay/obstacles/obs_road_barricade.tscn",
+      "half_width": 3.0,
+      "half_length": 0.7
+    }
+  },
+  "difficulty_progression": [
+    { "min_distance": 0.0, "tier": "easy_guide" },
+    { "min_distance": 600.0, "tier": "easy" },
+    { "min_distance": 1800.0, "tier": "normal" },
+    { "min_distance": 4500.0, "tier": "hard" },
+    { "min_distance": 8500.0, "tier": "veryhard" }
+  ],
+  "patterns": {
+    "easy_guide": [
+      [
+        { "type": "obs_wrecked_car", "x": -4.5, "z": -40.0 }
+      ],
+      [
+        { "type": "obs_wrecked_car", "x": 4.5, "z": -40.0 }
+      ],
+      [
+        { "type": "obs_concrete_barrier", "x": 0.0, "z": -42.0 }
+      ],
+      []
+    ],
+    "easy": [
+      [
+        { "type": "obs_wrecked_car", "x": -5.0, "z": -28.0 },
+        { "type": "obs_wrecked_car", "x": 5.0, "z": -56.0 }
+      ],
+      [
+        { "type": "obs_concrete_barrier", "x": -4.5, "z": -38.0 },
+        { "type": "obs_wrecked_car", "x": 5.5, "z": -58.0 }
+      ],
+      [
+        { "type": "obs_wrecked_truck", "x": 4.0, "z": -40.0 }
+      ],
+      [
+        { "type": "obs_road_barricade", "x": -5.2, "z": -42.0 }
+      ]
+    ],
+    "normal": [
+      [
+        { "type": "obs_wrecked_car", "x": -6.0, "z": -24.0 },
+        { "type": "obs_road_barricade", "x": 4.8, "z": -46.0 },
+        { "type": "obs_concrete_barrier", "x": -4.0, "z": -62.0 }
+      ],
+      [
+        { "type": "obs_wrecked_truck", "x": -5.5, "z": -30.0 },
+        { "type": "obs_wrecked_car", "x": 5.0, "z": -52.0 }
+      ],
+      [
+        { "type": "obs_concrete_barrier", "x": 0.0, "z": -26.0 },
+        { "type": "obs_wrecked_car", "x": -6.2, "z": -54.0 },
+        { "type": "obs_wrecked_car", "x": 6.2, "z": -54.0 }
+      ],
+      [
+        { "type": "obs_road_barricade", "x": -5.0, "z": -32.0 },
+        { "type": "obs_concrete_barrier", "x": 5.0, "z": -56.0 }
+      ]
+    ],
+    "hard": [
+      [
+        { "type": "obs_wrecked_truck", "x": -5.2, "z": -22.0 },
+        { "type": "obs_concrete_barrier", "x": 5.2, "z": -38.0 },
+        { "type": "obs_road_barricade", "x": -4.8, "z": -58.0 }
+      ],
+      [
+        { "type": "obs_road_barricade", "x": 4.8, "z": -22.0 },
+        { "type": "obs_wrecked_car", "x": -5.5, "z": -40.0 },
+        { "type": "obs_wrecked_truck", "x": 0.0, "z": -58.0 }
+      ],
+      [
+        { "type": "obs_concrete_barrier", "x": -5.8, "z": -24.0 },
+        { "type": "obs_concrete_barrier", "x": 5.8, "z": -24.0 },
+        { "type": "obs_wrecked_car", "x": 0.0, "z": -46.0 },
+        { "type": "obs_road_barricade", "x": -5.2, "z": -62.0 }
+      ],
+      [
+        { "type": "obs_wrecked_car", "x": 0.0, "z": -20.0 },
+        { "type": "obs_wrecked_truck", "x": 5.5, "z": -42.0 },
+        { "type": "obs_concrete_barrier", "x": -5.0, "z": -60.0 }
+      ]
+    ],
+    "veryhard": [
+      [
+        { "type": "obs_road_barricade", "x": -5.2, "z": -18.0 },
+        { "type": "obs_wrecked_truck", "x": 5.2, "z": -34.0 },
+        { "type": "obs_concrete_barrier", "x": 0.0, "z": -50.0 },
+        { "type": "obs_wrecked_car", "x": -5.8, "z": -64.0 }
+      ],
+      [
+        { "type": "obs_wrecked_car", "x": -6.0, "z": -18.0 },
+        { "type": "obs_wrecked_car", "x": 6.0, "z": -18.0 },
+        { "type": "obs_road_barricade", "x": 4.8, "z": -38.0 },
+        { "type": "obs_wrecked_truck", "x": -5.0, "z": -56.0 }
+      ],
+      [
+        { "type": "obs_concrete_barrier", "x": 0.0, "z": -18.0 },
+        { "type": "obs_road_barricade", "x": -5.2, "z": -36.0 },
+        { "type": "obs_wrecked_car", "x": 5.5, "z": -50.0 },
+        { "type": "obs_concrete_barrier", "x": 0.0, "z": -64.0 }
+      ]
+    ]
+  }
+}

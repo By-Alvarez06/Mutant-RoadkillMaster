@@ -5,9 +5,13 @@ extends CanvasLayer
 
 signal cycle_vehicle_pressed()
 signal restart_pressed()
+signal damage_mutant_pressed()
 
 var _car: CarController = null
 var _track_gen: TrackGenerator = null
+var _combat_mgr: CombatManager = null
+var _obs_spawner: ObstacleSpawner = null
+var _mutant_spawner: MutantSpawner = null
 var _origin_shifts: int = 0
 var _perfect_timer: float = 0.0
 var _scrape_timer: float = 0.0
@@ -23,6 +27,7 @@ var _right_held: bool = false
 @onready var btn_vehicle: Button = $SafeRoot/TopRow/ActionButtons/BtnVehicle
 @onready var btn_mode: Button = $SafeRoot/TopRow/ActionButtons/BtnMode
 @onready var btn_calibrate: Button = $SafeRoot/TopRow/ActionButtons/BtnCalibrate
+@onready var btn_dmg_mutant: Button = $SafeRoot/TopRow/ActionButtons/BtnDamageMutant
 @onready var btn_restart: Button = $SafeRoot/TopRow/ActionButtons/BtnRestart
 @onready var touch_row: HBoxContainer = $SafeRoot/BottomTouchRow
 @onready var btn_touch_left: Button = $SafeRoot/BottomTouchRow/BtnTouchLeft
@@ -34,6 +39,7 @@ func _ready() -> void:
 	btn_vehicle.pressed.connect(func() -> void: cycle_vehicle_pressed.emit())
 	btn_mode.pressed.connect(_on_mode_pressed)
 	btn_calibrate.pressed.connect(func() -> void: InputManager.calibrate_tilt())
+	btn_dmg_mutant.pressed.connect(func() -> void: damage_mutant_pressed.emit())
 	btn_restart.pressed.connect(func() -> void: restart_pressed.emit())
 
 	btn_touch_left.button_down.connect(func() -> void:
@@ -57,15 +63,19 @@ func _ready() -> void:
 	EventBus.perfect_action_triggered.connect(_on_perfect_action)
 	EventBus.guardrail_scraped.connect(_on_guardrail_scraped)
 	EventBus.player_crashed.connect(_on_player_crashed)
+	EventBus.run_ended.connect(_on_run_ended)
 	EventBus.origin_shifted.connect(_on_origin_shifted)
 	InputManager.control_mode_changed.connect(_on_control_mode_changed)
 
 	_refresh_control_mode_ui()
 
 
-func setup(car: CarController, track_gen: TrackGenerator) -> void:
+func setup(car: CarController, track_gen: TrackGenerator, combat_mgr: CombatManager = null, obs_spawner: ObstacleSpawner = null, mutant_spawner: MutantSpawner = null) -> void:
 	_car = car
 	_track_gen = track_gen
+	_combat_mgr = combat_mgr
+	_obs_spawner = obs_spawner
+	_mutant_spawner = mutant_spawner
 	_refresh_control_mode_ui()
 
 
@@ -89,26 +99,46 @@ func _update_telemetry() -> void:
 	var miles: float = _car.distance_meters / 1609.34
 	var state_names: Array[String] = ["NORMAL", "LIVE_ZONE", "DEAD_ZONE", "AUTO_CORNER"]
 	var state_str: String = state_names[int(_car.cornering_state)]
-	var scrape_tag: String = " [SCRAPE!]" if _scrape_timer > 0.0 else ""
+	var scrape_tag: String = " [RAIL]" if _scrape_timer > 0.0 else ""
+
+	var left_cnt: int = _car.get_attached_on_side(-1).size()
+	var right_cnt: int = _car.get_attached_on_side(1).size()
+	var kills: int = _combat_mgr.run_kills if _combat_mgr != null else 0
+	var combo: int = _combat_mgr.combo_count if _combat_mgr != null else 0
+	var coins: int = _combat_mgr.run_coins if _combat_mgr != null else 0
+	var tier_name: String = _mutant_spawner.get_active_tier_name(_car.distance_meters) if _mutant_spawner != null else "-"
+	var obs_cnt: int = _obs_spawner.get_active_count() if _obs_spawner != null else 0
+	var mut_cnt: int = _mutant_spawner.get_active_count() if _mutant_spawner != null else 0
 
 	telemetry_label.text = (
-		"FPS: %d | Dist: %.1f m (%.2f mi)\n"
-		+ "Spd: %.1f m/s (Grade %d) | OffsetX: %.2f m%s\n"
-		+ "Vehicle: %s (%s) | Biome: %s\n"
-		+ "Corner: %s | Shifts: %d\n"
-		+ "Pool Active: %d | Avail: %d | RuntimeAllocs: %d"
+		"FPS: %d | Dist: %.1f m (%.2f mi) | Tier: %s\n"
+		+ "HP: %d/%d | Spd: %.1f m/s (G%d) | X: %.2f m%s\n"
+		+ "Vehicle: %s | Biome: %s | Corner: %s\n"
+		+ "Hang L:%d R:%d | Tip: %.1f deg | Kills:%d Combo:%dx SC:%d\n"
+		+ "Obs:%d Mut:%d | Shifts:%d | Pool Act:%d Av:%d Alloc:%d\n"
+		+ "Dev Spawn: [1]Jumper(Grn) [2]Claw(Red) [3]Bomber(Org) [4]Regen(Cyn) [5]BigBomb | Blue=Wander Gold=Lucky"
 	) % [
 		Engine.get_frames_per_second(),
 		_car.distance_meters,
 		miles,
+		tier_name,
+		_car.current_hp,
+		_car.max_hp,
 		_car.current_speed,
 		_car.get_speed_grade_index() + 1,
 		_car.lateral_offset,
 		scrape_tag,
 		_car.get_display_name(),
-		String(_car.vehicle_id),
 		String(_track_gen.get_current_biome()).to_upper(),
 		state_str,
+		left_cnt,
+		right_cnt,
+		_car.mutant_tip_roll_deg,
+		kills,
+		combo,
+		coins,
+		obs_cnt,
+		mut_cnt,
 		_origin_shifts,
 		int(stats.get("active", 0)),
 		int(stats.get("available", 0)),
@@ -169,8 +199,12 @@ func _on_guardrail_scraped(_side: int) -> void:
 
 func _on_player_crashed(reason: StringName) -> void:
 	_crashed_reason = reason
-	crash_label.text = "CRASHED (%s) - Press [R] or Restart" % String(_crashed_reason)
+	crash_label.text = "CRASHED (%s)!" % String(_crashed_reason)
 	crash_label.visible = true
+
+
+func _on_run_ended(_summary: Dictionary) -> void:
+	crash_label.visible = false
 
 
 func _on_origin_shifted(_shift_delta: Vector3, total_shifts: int) -> void:

@@ -79,6 +79,11 @@ layout_mode = 2
 focus_mode = 0
 text = "Calibrate Tilt [C]"
 
+[node name="BtnDamageMutant" type="Button" parent="SafeRoot/TopRow/ActionButtons"]
+layout_mode = 2
+focus_mode = 0
+text = "Dmg Mutant [K]"
+
 [node name="BtnRestart" type="Button" parent="SafeRoot/TopRow/ActionButtons"]
 layout_mode = 2
 focus_mode = 0

@@ -117,6 +117,7 @@ func update_track(player_pos: Vector3, player_heading_idx: int) -> void:
 	# Recycle old chunks behind player keeping _chunks_behind visible.
 	while player_idx > _chunks_behind and _main_chain.size() > 2:
 		var old_chunk: TrackChunk = _main_chain.pop_front()
+		EventBus.chunk_released.emit(old_chunk)
 		PoolManager.release(old_chunk)
 		player_idx -= 1
 
@@ -189,6 +190,55 @@ func get_current_biome() -> StringName:
 	return _current_biome
 
 
+## Finds a straight-road world position distance_ahead meters in front of the player.
+func get_spawn_point_ahead(player_pos: Vector3, _player_heading_idx: int, distance_ahead: float) -> Dictionary:
+	if _main_chain.is_empty():
+		return {"valid": false}
+	var p_idx: int = _find_player_chunk_index(player_pos)
+	if p_idx < 0:
+		return {"valid": false}
+
+	var cur: TrackChunk = _main_chain[p_idx]
+	if cur.is_corner():
+		return {"valid": false}
+
+	var local_p: Vector3 = cur.to_local(player_pos)
+	var dist_left_in_cur: float = maxf(0.0, cur.chunk_length - maxf(0.0, -local_p.z))
+	if distance_ahead <= dist_left_in_cur:
+		var target_z: float = local_p.z - distance_ahead
+		if target_z <= -8.0 and target_z >= -(cur.chunk_length - 8.0):
+			return {
+				"valid": true,
+				"chunk": cur,
+				"world_pos": cur.to_global(Vector3(0.0, 0.0, target_z)),
+				"heading_idx": cur.heading_idx,
+				"local_z": target_z,
+			}
+		return {"valid": false}
+
+	var accum: float = dist_left_in_cur
+	for i: int in range(p_idx + 1, _main_chain.size()):
+		var ch: TrackChunk = _main_chain[i]
+		if ch.is_corner():
+			# Do not spawn across or inside a corner until player clears it.
+			return {"valid": false}
+		if accum + ch.chunk_length >= distance_ahead:
+			var into_ch: float = distance_ahead - accum
+			var local_z: float = -into_ch
+			if local_z <= -8.0 and local_z >= -(ch.chunk_length - 8.0):
+				return {
+					"valid": true,
+					"chunk": ch,
+					"world_pos": ch.to_global(Vector3(0.0, 0.0, local_z)),
+					"heading_idx": ch.heading_idx,
+					"local_z": local_z,
+				}
+			return {"valid": false}
+		accum += ch.chunk_length
+
+	return {"valid": false}
+
+
 func _fill_ahead(player_idx: int) -> void:
 	if _level_sequence.is_empty():
 		return
@@ -203,6 +253,7 @@ func _fill_ahead(player_idx: int) -> void:
 
 		chunk.place_at(_frontier_pos, _frontier_heading)
 		_main_chain.append(chunk)
+		EventBus.chunk_spawned.emit(chunk)
 
 		if chunk.chunk_kind == TrackChunk.ChunkKind.CORNER_T:
 			_waiting_t_choice = true
@@ -234,6 +285,7 @@ func _spawn_t_previews(t_chunk: TrackChunk) -> void:
 			break
 		ch_l.place_at(left_pos, left_h)
 		_t_left_preview.append(ch_l)
+		EventBus.chunk_spawned.emit(ch_l)
 		left_pos = ch_l.get_exit_world_pos(0)
 
 	var right_pos: Vector3 = t_chunk.get_exit_world_pos(1)
@@ -244,6 +296,7 @@ func _spawn_t_previews(t_chunk: TrackChunk) -> void:
 			break
 		ch_r.place_at(right_pos, right_h)
 		_t_right_preview.append(ch_r)
+		EventBus.chunk_spawned.emit(ch_r)
 		right_pos = ch_r.get_exit_world_pos(0)
 
 
@@ -325,5 +378,6 @@ func _acquire_chunk(pid: StringName) -> TrackChunk:
 
 func _release_array(arr: Array[TrackChunk]) -> void:
 	for ch: TrackChunk in arr:
+		EventBus.chunk_released.emit(ch)
 		PoolManager.release(ch)
 	arr.clear()

@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/mutants/mutant.gd" id="1_mut"]
+
+[sub_resource type="CapsuleMesh" id="Mesh_MutantBody"]
+radius = 0.42
+height = 1.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_Head"]
+albedo_color = Color(0.9, 0.9, 0.75, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_MutantHead"]
+material = SubResource("Mat_Head")
+size = Vector3(0.48, 0.45, 0.48)
+
+[sub_resource type="StandardMaterial3D" id="Mat_HPBg"]
+albedo_color = Color(0.1, 0.1, 0.1, 1)
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="Mesh_HPBg"]
+material = SubResource("Mat_HPBg")
+size = Vector3(1.04, 0.14, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="Mat_HPFill"]
+albedo_color = Color(0.2, 0.95, 0.3, 1)
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="Mesh_HPFill"]
+material = SubResource("Mat_HPFill")
+size = Vector3(1.0, 0.1, 0.07)
+
+[sub_resource type="CapsuleShape3D" id="Shape_MutantHit"]
+radius = 0.55
+height = 1.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_ClawArm"]
+albedo_color = Color(0.22, 0.06, 0.08, 1)
+metallic = 0.4
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="Mesh_ClawArm"]
+material = SubResource("Mat_ClawArm")
+size = Vector3(0.34, 0.34, 0.95)
+
+[sub_resource type="StandardMaterial3D" id="Mat_BombPack"]
+albedo_color = Color(1, 0.42, 0.05, 1)
+emission_enabled = true
+emission = Color(1, 0.35, 0.02, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="SphereMesh" id="Mesh_BombPack"]
+material = SubResource("Mat_BombPack")
+radius = 0.52
+height = 1.04
+
+[sub_resource type="StandardMaterial3D" id="Mat_RegenHalo"]
+albedo_color = Color(0.15, 0.95, 0.95, 1)
+emission_enabled = true
+emission = Color(0.15, 0.95, 0.95, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="TorusMesh" id="Mesh_RegenHalo"]
+material = SubResource("Mat_RegenHalo")
+inner_radius = 0.28
+outer_radius = 0.40
+
+[node name="Mutant" type="Node3D"]
+script = ExtResource("1_mut")
+pool_id = &"mutant_unit"
+
+[node name="VisualPivot" type="Node3D" parent="."]
+
+[node name="BodyMesh" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("Mesh_MutantBody")
+
+[node name="HeadMesh" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+mesh = SubResource("Mesh_MutantHead")
+
+[node name="ClawArms" type="Node3D" parent="VisualPivot"]
+visible = false
+
+[node name="ClawL" type="MeshInstance3D" parent="VisualPivot/ClawArms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.68, 1.12, -0.22)
+mesh = SubResource("Mesh_ClawArm")
+
+[node name="ClawR" type="MeshInstance3D" parent="VisualPivot/ClawArms"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 1.12, -0.22)
+mesh = SubResource("Mesh_ClawArm")
+
+[node name="BombPack" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.22)
+visible = false
+mesh = SubResource("Mesh_BombPack")
+
+[node name="RegenHalo" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.18, 0)
+visible = false
+mesh = SubResource("Mesh_RegenHalo")
+
+[node name="TypeTag" type="Label3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+billboard = 1
+pixel_size = 0.0085
+text = "MUTANT"
+font_size = 44
+outline_size = 10
+
+[node name="HPBarRoot" type="Node3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+visible = false
+
+[node name="HPBarBG" type="MeshInstance3D" parent="VisualPivot/HPBarRoot"]
+mesh = SubResource("Mesh_HPBg")
+
+[node name="HPBarFill" type="MeshInstance3D" parent="VisualPivot/HPBarRoot"]
+mesh = SubResource("Mesh_HPFill")
+
+[node name="HitboxArea" type="Area3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="HitboxArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("Shape_MutantHit")

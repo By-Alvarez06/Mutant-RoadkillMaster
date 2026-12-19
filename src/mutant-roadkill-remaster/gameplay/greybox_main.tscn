@@ -5,6 +5,10 @@
 [ext_resource type="PackedScene" path="res://gameplay/vehicle/car_controller.tscn" id="3_car"]
 [ext_resource type="Script" path="res://gameplay/vehicle/car_camera.gd" id="4_cam"]
 [ext_resource type="PackedScene" path="res://ui/debug_hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://gameplay/obstacles/obstacle_spawner.gd" id="6_obs_sp"]
+[ext_resource type="Script" path="res://gameplay/mutants/mutant_spawner.gd" id="7_mut_sp"]
+[ext_resource type="Script" path="res://gameplay/combat/combat_manager.gd" id="8_combat"]
+[ext_resource type="PackedScene" path="res://ui/game_over_overlay.tscn" id="9_go"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_Main"]
 sky_top_color = Color(0.45, 0.52, 0.64, 1)
@@ -40,6 +44,15 @@ shadow_enabled = true
 [node name="TrackGenerator" type="Node3D" parent="WorldRoot"]
 script = ExtResource("2_tgen")
 
+[node name="ObstacleSpawner" type="Node3D" parent="WorldRoot"]
+script = ExtResource("6_obs_sp")
+
+[node name="MutantSpawner" type="Node3D" parent="WorldRoot"]
+script = ExtResource("7_mut_sp")
+
+[node name="CombatManager" type="Node" parent="."]
+script = ExtResource("8_combat")
+
 [node name="CarController" parent="." instance=ExtResource("3_car")]
 
 [node name="CarCamera" type="Camera3D" parent="."]
@@ -49,3 +62,5 @@ far = 600.0
 script = ExtResource("4_cam")
 
 [node name="DebugHUD" parent="." instance=ExtResource("5_hud")]
+
+[node name="GameOverOverlay" parent="." instance=ExtResource("9_go")]

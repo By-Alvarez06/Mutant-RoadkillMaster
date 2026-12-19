@@ -2,7 +2,7 @@
 
 - **ID:** `SPEC-001`
 - **Título:** Arquitectura Base y Prototipo *Greybox*
-- **Estado:** `Implementada y Verificada en Godot 4.8 Headless (Lista para prueba interactiva)`
+- **Estado:** `Aprobada / Cerrada`
 - **Metodología:** Spec-Driven Development (SDD) — *Specify → Plan → Tasks → Implement → Verify* (`Context.md`)
 - **Dependencias:** [SPEC-000-apk-audit.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/specs/SPEC-000-apk-audit.md) (`Cerrada`), [GDD_Reference.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/reference/GDD_Reference.md), [ADR-001-arcade-vehicle-and-corner-system.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/adr/ADR-001-arcade-vehicle-and-corner-system.md)
 

@@ -36,6 +36,9 @@ func _run_all_checks() -> void:
 	await process_frame
 	await physics_frame
 
+	if main.has_method("set_combat_enabled"):
+		main.set_combat_enabled(false)
+
 	var data_mgr: Node = root.get_node("DataManager")
 	var input_mgr: Node = root.get_node("InputManager")
 	var pool_mgr: Node = root.get_node("PoolManager")

@@ -21,6 +21,9 @@ var lateral_offset: float = 0.0
 var cornering_state: CorneringState = CorneringState.NORMAL
 var mutant_tip_roll_deg: float = 0.0
 var is_crashed: bool = false
+var max_hp: int = 2
+var current_hp: int = 2
+var is_invulnerable_boost: bool = false
 
 # Vehicle stats loaded from vehicles.json
 var _display_name: String = "Old Muscle"
@@ -28,7 +31,17 @@ var _steer_max_deg: float = 30.0
 var _angle_diff_curve_t: float = 0.55
 var _speed_grades: Array = []
 var _current_grade_idx: int = 0
+var _car_width: float = 2.4
 var _car_length: float = 5.15
+
+# Damage, slowdown & mutant slots
+var _invuln_timer: float = 0.0
+var _slowdown_timer: float = 0.0
+var _slowdown_factor: float = 1.0
+var _hit_flash_timer: float = 0.0
+var _base_chassis_color: Color = Color(0.78, 0.22, 0.20, 1.0)
+var _chassis_mat: StandardMaterial3D = null
+var _slot_occupants: Array[Node3D] = [null, null, null, null]
 
 # Handling & cornering parameters from controls_config.json / track_config.json
 var _forward_accel: float = 18.0
@@ -114,7 +127,10 @@ func apply_vehicle_data(v_id: StringName) -> void:
 	var w: float = float(dims.get("width", 2.4))
 	var l: float = float(dims.get("length", 5.15))
 	var h: float = float(dims.get("height", 1.65))
+	_car_width = w
 	_car_length = l
+	max_hp = int(v_data.get("max_hp", 2))
+	current_hp = max_hp
 
 	if collision_shape != null and collision_shape.shape is BoxShape3D:
 		var box_col: BoxShape3D = collision_shape.shape as BoxShape3D
@@ -129,9 +145,11 @@ func apply_vehicle_data(v_id: StringName) -> void:
 
 		var color_arr: Array = v_data.get("body_color", [0.8, 0.2, 0.2, 1.0]) as Array
 		if color_arr.size() >= 4:
-			var mat: StandardMaterial3D = StandardMaterial3D.new()
-			mat.albedo_color = Color(float(color_arr[0]), float(color_arr[1]), float(color_arr[2]), float(color_arr[3]))
-			chassis_mesh.material_override = mat
+			_base_chassis_color = Color(float(color_arr[0]), float(color_arr[1]), float(color_arr[2]), float(color_arr[3]))
+			if _chassis_mat == null:
+				_chassis_mat = StandardMaterial3D.new()
+				chassis_mesh.material_override = _chassis_mat
+			_chassis_mat.albedo_color = _base_chassis_color
 
 	if cabin_mesh != null and cabin_mesh.mesh is BoxMesh:
 		var cab_box: BoxMesh = cabin_mesh.mesh as BoxMesh
@@ -161,6 +179,8 @@ func apply_vehicle_data(v_id: StringName) -> void:
 	if slot_rb != null:
 		slot_rb.position = Vector3(half_w, slot_y, slot_z)
 
+	EventBus.player_hp_changed.emit(current_hp, max_hp)
+
 
 func reset_run(v_id: StringName = &"") -> void:
 	if v_id != &"":
@@ -179,6 +199,13 @@ func reset_run(v_id: StringName = &"") -> void:
 	mutant_tip_roll_deg = 0.0
 	is_crashed = false
 	_scrape_timer = 0.0
+	_invuln_timer = 0.0
+	_slowdown_timer = 0.0
+	_slowdown_factor = 1.0
+	_hit_flash_timer = 0.0
+	clear_all_slots()
+	if _chassis_mat != null:
+		_chassis_mat.albedo_color = _base_chassis_color
 
 	global_position = Vector3.ZERO
 	rotation = Vector3.ZERO
@@ -189,6 +216,7 @@ func reset_run(v_id: StringName = &"") -> void:
 	_dist_to_active_corner = 999.0
 
 	if visual_root != null:
+		visual_root.position = Vector3.ZERO
 		visual_root.rotation = Vector3.ZERO
 
 	EventBus.run_started.emit(vehicle_id)
@@ -224,6 +252,146 @@ func get_distance_to_active_corner() -> float:
 	return _dist_to_active_corner
 
 
+func get_half_width() -> float:
+	return _car_width * 0.5
+
+
+func get_half_length() -> float:
+	return _car_length * 0.5
+
+
+func apply_damage(amount: int, reason: StringName, bypass_invuln: bool = false) -> bool:
+	if is_crashed or amount <= 0:
+		return false
+	if is_invulnerable_boost:
+		return false
+	if not bypass_invuln and _invuln_timer > 0.0:
+		return false
+
+	current_hp = maxi(0, current_hp - amount)
+	_invuln_timer = 0.8
+	_slowdown_timer = 3.0
+	_slowdown_factor = 0.6
+	_hit_flash_timer = 0.2
+	if _chassis_mat != null:
+		_chassis_mat.albedo_color = Color(1.0, 0.95, 0.95, 1.0)
+
+	EventBus.player_damaged.emit(amount, reason)
+	EventBus.player_hp_changed.emit(current_hp, max_hp)
+
+	if current_hp <= 0:
+		is_crashed = true
+		current_speed = 0.0
+		lateral_velocity = 0.0
+		EventBus.player_crashed.emit(reason)
+	return true
+
+
+func trigger_flip_death() -> void:
+	if is_crashed or is_invulnerable_boost:
+		return
+	is_crashed = true
+	current_speed = 0.0
+	lateral_velocity = 0.0
+	var sgn: float = 1.0 if mutant_tip_roll_deg >= 0.0 else -1.0
+	mutant_tip_roll_deg = sgn * _max_mutant_tip_deg
+	EventBus.player_crashed.emit(&"ByJumper")
+
+
+static func get_slot_side(slot_idx: int) -> int:
+	return -1 if slot_idx < 2 else 1
+
+
+func get_slot_marker(slot_idx: int) -> Marker3D:
+	match slot_idx:
+		0:
+			return slot_lf
+		1:
+			return slot_lb
+		2:
+			return slot_rf
+		_:
+			return slot_rb
+
+
+func has_free_slot() -> bool:
+	for occ: Node3D in _slot_occupants:
+		if occ == null:
+			return true
+	return false
+
+
+func claim_slot(preferred_side: int, occupant: Node3D) -> int:
+	if occupant == null:
+		return -1
+	var order: Array[int] = [0, 1, 2, 3]
+	if preferred_side >= 0:
+		order = [2, 3, 0, 1]
+	for idx: int in order:
+		if _slot_occupants[idx] == null:
+			_slot_occupants[idx] = occupant
+			return idx
+	return -1
+
+
+func release_slot(slot_idx: int) -> void:
+	if slot_idx >= 0 and slot_idx < _slot_occupants.size():
+		_slot_occupants[slot_idx] = null
+
+
+func clear_all_slots() -> void:
+	for i: int in range(_slot_occupants.size()):
+		_slot_occupants[i] = null
+
+
+func get_attached_on_side(side: int) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	var start_idx: int = 0 if side < 0 else 2
+	for idx: int in range(start_idx, start_idx + 2):
+		var occ: Node3D = _slot_occupants[idx]
+		if occ != null and is_instance_valid(occ):
+			result.append(occ)
+	return result
+
+
+func get_all_attached() -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	for occ: Node3D in _slot_occupants:
+		if occ != null and is_instance_valid(occ):
+			result.append(occ)
+	return result
+
+
+func get_attached_count() -> int:
+	var count: int = 0
+	for occ: Node3D in _slot_occupants:
+		if occ != null and is_instance_valid(occ):
+			count += 1
+	return count
+
+
+func apply_tip_torque(delta_deg: float) -> void:
+	if is_crashed or cornering_state == CorneringState.AUTO_CORNERING:
+		return
+	mutant_tip_roll_deg = clampf(mutant_tip_roll_deg + delta_deg, -_max_mutant_tip_deg, _max_mutant_tip_deg)
+	if absf(mutant_tip_roll_deg) >= _max_mutant_tip_deg - 0.05:
+		trigger_flip_death()
+
+
+func set_tip_roll_deg(angle_deg: float) -> void:
+	if is_crashed or cornering_state == CorneringState.AUTO_CORNERING:
+		return
+	mutant_tip_roll_deg = clampf(angle_deg, -_max_mutant_tip_deg, _max_mutant_tip_deg)
+	if absf(mutant_tip_roll_deg) >= _max_mutant_tip_deg - 0.05:
+		trigger_flip_death()
+
+
+func recover_tip_roll(rate_deg_per_sec: float, delta: float) -> void:
+	if is_crashed:
+		return
+	mutant_tip_roll_deg = move_toward(mutant_tip_roll_deg, 0.0, rate_deg_per_sec * delta)
+
+
 func apply_origin_shift(delta_shift: Vector3) -> void:
 	global_position += delta_shift
 	_lane_origin += delta_shift
@@ -235,13 +403,25 @@ func _physics_process(delta: float) -> void:
 
 	if _scrape_timer > 0.0:
 		_scrape_timer = maxf(0.0, _scrape_timer - delta)
+	if _invuln_timer > 0.0:
+		_invuln_timer = maxf(0.0, _invuln_timer - delta)
+	if _hit_flash_timer > 0.0:
+		_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
+		if _hit_flash_timer <= 0.0 and _chassis_mat != null:
+			_chassis_mat.albedo_color = _base_chassis_color
+	if _slowdown_timer > 0.0:
+		_slowdown_timer = maxf(0.0, _slowdown_timer - delta)
+		var rec_t: float = 1.0 - (_slowdown_timer / 3.0)
+		_slowdown_factor = lerpf(0.6, 1.0, rec_t)
+	else:
+		_slowdown_factor = 1.0
 
 	if is_crashed:
 		current_speed = move_toward(current_speed, 0.0, 60.0 * delta)
 		_update_visual_rig(0.0, 0.0, delta)
 		return
 
-	var target_spd: float = _get_grade_target_speed(distance_meters)
+	var target_spd: float = _get_grade_target_speed(distance_meters) * _slowdown_factor
 	current_speed = move_toward(current_speed, target_spd, _forward_accel * delta)
 
 	if cornering_state == CorneringState.AUTO_CORNERING:
@@ -412,13 +592,17 @@ func _update_visual_rig(steer: float, extra_yaw_deg: float, delta: float) -> voi
 	if visual_root == null:
 		return
 
-	var target_roll_deg: float = clampf(-steer * _visual_max_roll_deg + clampf(mutant_tip_roll_deg, -_max_mutant_tip_deg, _max_mutant_tip_deg), -_max_mutant_tip_deg, _max_mutant_tip_deg)
+	var clamped_tip_deg: float = clampf(mutant_tip_roll_deg, -_max_mutant_tip_deg, _max_mutant_tip_deg)
+	# Positive mutant_tip_roll_deg leans RIGHT (+X), which requires negative Z rotation in Godot.
+	var target_roll_deg: float = clampf(-steer * _visual_max_roll_deg - clamped_tip_deg, -_max_mutant_tip_deg, _max_mutant_tip_deg)
 	var target_yaw_deg: float = clampf(-steer * _visual_max_yaw_deg + extra_yaw_deg, -60.0, 60.0)
 	var target_pitch_deg: float = clampf((current_speed - 40.0) * 0.08, -_visual_max_pitch_deg, _visual_max_pitch_deg)
 
-	visual_root.rotation.z = lerpf(visual_root.rotation.z, deg_to_rad(target_roll_deg), clampf(10.0 * delta, 0.0, 1.0))
+	visual_root.rotation.z = lerpf(visual_root.rotation.z, deg_to_rad(target_roll_deg), clampf(12.0 * delta, 0.0, 1.0))
 	visual_root.rotation.y = lerpf(visual_root.rotation.y, deg_to_rad(target_yaw_deg), clampf(10.0 * delta, 0.0, 1.0))
 	visual_root.rotation.x = lerpf(visual_root.rotation.x, deg_to_rad(target_pitch_deg), clampf(8.0 * delta, 0.0, 1.0))
+	var target_tip_lift: float = (_car_width * 0.45) * sin(absf(deg_to_rad(clamped_tip_deg)))
+	visual_root.position.y = lerpf(visual_root.position.y, target_tip_lift, clampf(12.0 * delta, 0.0, 1.0))
 
 	_wheel_spin_rad = wrapf(_wheel_spin_rad - (current_speed / maxf(0.1, _wheel_radius)) * delta, -TAU, TAU)
 	var steer_wheel_yaw: float = deg_to_rad(-steer * 25.0)
