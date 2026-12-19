@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/track/track_chunk.gd" id="1_chunk"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_RoadDesert"]
+albedo_color = Color(0.36, 0.31, 0.25, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_RoadDesert"]
+material = SubResource("Mat_RoadDesert")
+size = Vector3(24, 0.5, 80)
+
+[sub_resource type="BoxShape3D" id="Shape_RoadDesert"]
+size = Vector3(24, 0.5, 80)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Sand"]
+albedo_color = Color(0.76, 0.62, 0.42, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_Sand"]
+material = SubResource("Mat_Sand")
+size = Vector3(22, 0.4, 80)
+
+[sub_resource type="StandardMaterial3D" id="Mat_RailDesert"]
+albedo_color = Color(0.55, 0.4, 0.26, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_RailDesert"]
+material = SubResource("Mat_RailDesert")
+size = Vector3(0.8, 0.9, 80)
+
+[sub_resource type="BoxShape3D" id="Shape_RailDesert"]
+size = Vector3(0.8, 2.0, 80)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Mesa"]
+albedo_color = Color(0.66, 0.38, 0.24, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_Mesa"]
+material = SubResource("Mat_Mesa")
+size = Vector3(14, 10, 26)
+
+[node name="ChunkStraightDesert" type="Node3D"]
+script = ExtResource("1_chunk")
+pool_id = &"straight_desert"
+biome_id = &"desert"
+chunk_kind = 0
+chunk_length = 80.0
+
+[node name="RoadBody" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -40)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoadBody"]
+mesh = SubResource("Mesh_RoadDesert")
+
+[node name="Collision" type="CollisionShape3D" parent="RoadBody"]
+shape = SubResource("Shape_RoadDesert")
+
+[node name="SandLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, -0.35, -40)
+mesh = SubResource("Mesh_Sand")
+
+[node name="SandRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, -0.35, -40)
+mesh = SubResource("Mesh_Sand")
+
+[node name="GuardrailLeft" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.45, -40)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="GuardrailLeft"]
+mesh = SubResource("Mesh_RailDesert")
+
+[node name="Collision" type="CollisionShape3D" parent="GuardrailLeft"]
+shape = SubResource("Shape_RailDesert")
+
+[node name="GuardrailRight" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 0.45, -40)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="GuardrailRight"]
+mesh = SubResource("Mesh_RailDesert")
+
+[node name="Collision" type="CollisionShape3D" parent="GuardrailRight"]
+shape = SubResource("Shape_RailDesert")
+
+[node name="MesaLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 4.5, -38)
+mesh = SubResource("Mesh_Mesa")
+
+[node name="MesaRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 4.5, -58)
+mesh = SubResource("Mesh_Mesa")

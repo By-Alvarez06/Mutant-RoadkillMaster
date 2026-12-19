@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "vehicle_handling": {
+    "forward_accel": 18.0,
+    "lateral_accel": 26.0,
+    "lateral_damping": 7.5,
+    "max_lateral_speed": 18.0,
+    "max_offset_x": 12.0,
+    "scrape_offset_x": 11.0,
+    "scrape_event_cooldown": 0.25,
+    "visual_max_roll_deg": 10.0,
+    "visual_max_yaw_deg": 18.0,
+    "visual_max_pitch_deg": 5.0,
+    "corner_drift_slip_deg": 14.0,
+    "wheel_radius": 0.45,
+    "max_mutant_tip_deg": 75.0
+  },
+  "tilt": {
+    "deadzone": 0.06,
+    "max_angle_rad": 0.45,
+    "low_pass_alpha": 0.18,
+    "sensitivity": 1.0,
+    "invert": false
+  },
+  "keyboard": {
+    "steer_response_speed": 8.0
+  },
+  "swipe": {
+    "min_distance_ratio": 0.05,
+    "min_distance_px": 56.0,
+    "max_duration_sec": 0.35,
+    "horizontal_dominance": 1.4
+  },
+  "camera": {
+    "follow_offset": [0.0, 6.8, 12.0],
+    "look_ahead_distance": 24.0,
+    "look_target_y": 1.2,
+    "lateral_follow_ratio": 0.45,
+    "pos_lerp_speed": 10.0,
+    "rot_lerp_speed": 8.5,
+    "corner_rot_lerp_speed": 5.5,
+    "fov_base": 65.0,
+    "fov_max": 78.0,
+    "fov_speed_min": 40.0,
+    "fov_speed_max": 70.0,
+    "max_shake_time": 0.5,
+    "max_shake_offset": 0.45
+  }
+}

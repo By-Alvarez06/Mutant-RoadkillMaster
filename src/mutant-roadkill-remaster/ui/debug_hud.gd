@@ -1,0 +1,194 @@
+class_name DebugHUD
+extends CanvasLayer
+
+## Greybox diagnostic overlay with safe-area margins, telemetry, swipe alerts, and touch controls.
+
+signal cycle_vehicle_pressed()
+signal restart_pressed()
+
+var _car: CarController = null
+var _track_gen: TrackGenerator = null
+var _origin_shifts: int = 0
+var _perfect_timer: float = 0.0
+var _scrape_timer: float = 0.0
+var _crashed_reason: StringName = &""
+var _left_held: bool = false
+var _right_held: bool = false
+
+@onready var safe_root: MarginContainer = $SafeRoot
+@onready var telemetry_label: Label = $SafeRoot/TopRow/TelemetryPanel/TelemetryLabel
+@onready var alert_label: Label = $SafeRoot/TopRow/CenterAlerts/AlertLabel
+@onready var perfect_label: Label = $SafeRoot/TopRow/CenterAlerts/PerfectLabel
+@onready var crash_label: Label = $SafeRoot/TopRow/CenterAlerts/CrashLabel
+@onready var btn_vehicle: Button = $SafeRoot/TopRow/ActionButtons/BtnVehicle
+@onready var btn_mode: Button = $SafeRoot/TopRow/ActionButtons/BtnMode
+@onready var btn_calibrate: Button = $SafeRoot/TopRow/ActionButtons/BtnCalibrate
+@onready var btn_restart: Button = $SafeRoot/TopRow/ActionButtons/BtnRestart
+@onready var touch_row: HBoxContainer = $SafeRoot/BottomTouchRow
+@onready var btn_touch_left: Button = $SafeRoot/BottomTouchRow/BtnTouchLeft
+@onready var btn_touch_right: Button = $SafeRoot/BottomTouchRow/BtnTouchRight
+
+
+func _ready() -> void:
+	_apply_safe_area()
+	btn_vehicle.pressed.connect(func() -> void: cycle_vehicle_pressed.emit())
+	btn_mode.pressed.connect(_on_mode_pressed)
+	btn_calibrate.pressed.connect(func() -> void: InputManager.calibrate_tilt())
+	btn_restart.pressed.connect(func() -> void: restart_pressed.emit())
+
+	btn_touch_left.button_down.connect(func() -> void:
+		_left_held = true
+		InputManager.set_touch_steer(_left_held, _right_held)
+	)
+	btn_touch_left.button_up.connect(func() -> void:
+		_left_held = false
+		InputManager.set_touch_steer(_left_held, _right_held)
+	)
+	btn_touch_right.button_down.connect(func() -> void:
+		_right_held = true
+		InputManager.set_touch_steer(_left_held, _right_held)
+	)
+	btn_touch_right.button_up.connect(func() -> void:
+		_right_held = false
+		InputManager.set_touch_steer(_left_held, _right_held)
+	)
+
+	EventBus.run_started.connect(_on_run_started)
+	EventBus.perfect_action_triggered.connect(_on_perfect_action)
+	EventBus.guardrail_scraped.connect(_on_guardrail_scraped)
+	EventBus.player_crashed.connect(_on_player_crashed)
+	EventBus.origin_shifted.connect(_on_origin_shifted)
+	InputManager.control_mode_changed.connect(_on_control_mode_changed)
+
+	_refresh_control_mode_ui()
+
+
+func setup(car: CarController, track_gen: TrackGenerator) -> void:
+	_car = car
+	_track_gen = track_gen
+	_refresh_control_mode_ui()
+
+
+func _process(delta: float) -> void:
+	if _perfect_timer > 0.0:
+		_perfect_timer = maxf(0.0, _perfect_timer - delta)
+		if _perfect_timer <= 0.0:
+			perfect_label.visible = false
+	if _scrape_timer > 0.0:
+		_scrape_timer = maxf(0.0, _scrape_timer - delta)
+
+	_update_telemetry()
+	_update_corner_alert()
+
+
+func _update_telemetry() -> void:
+	if _car == null or _track_gen == null:
+		return
+
+	var stats: Dictionary = PoolManager.get_stats()
+	var miles: float = _car.distance_meters / 1609.34
+	var state_names: Array[String] = ["NORMAL", "LIVE_ZONE", "DEAD_ZONE", "AUTO_CORNER"]
+	var state_str: String = state_names[int(_car.cornering_state)]
+	var scrape_tag: String = " [SCRAPE!]" if _scrape_timer > 0.0 else ""
+
+	telemetry_label.text = (
+		"FPS: %d | Dist: %.1f m (%.2f mi)\n"
+		+ "Spd: %.1f m/s (Grade %d) | OffsetX: %.2f m%s\n"
+		+ "Vehicle: %s (%s) | Biome: %s\n"
+		+ "Corner: %s | Shifts: %d\n"
+		+ "Pool Active: %d | Avail: %d | RuntimeAllocs: %d"
+	) % [
+		Engine.get_frames_per_second(),
+		_car.distance_meters,
+		miles,
+		_car.current_speed,
+		_car.get_speed_grade_index() + 1,
+		_car.lateral_offset,
+		scrape_tag,
+		_car.get_display_name(),
+		String(_car.vehicle_id),
+		String(_track_gen.get_current_biome()).to_upper(),
+		state_str,
+		_origin_shifts,
+		int(stats.get("active", 0)),
+		int(stats.get("available", 0)),
+		int(stats.get("runtime_allocations", 0)),
+	]
+
+
+func _update_corner_alert() -> void:
+	if _car == null:
+		alert_label.visible = false
+		return
+
+	var corner: TrackChunk = _car.get_active_corner()
+	var dist: float = _car.get_distance_to_active_corner()
+	if corner == null or _car.is_crashed or _car.cornering_state == CarController.CorneringState.AUTO_CORNERING or dist > 65.0:
+		alert_label.visible = false
+		return
+
+	alert_label.visible = true
+	if corner.allowed_turn_mask == TrackChunk.TURN_LEFT:
+		alert_label.text = "<<< SWIPE LEFT [Q] (%.0f m)" % dist
+	elif corner.allowed_turn_mask == TrackChunk.TURN_RIGHT:
+		alert_label.text = "SWIPE RIGHT [E] >>> (%.0f m)" % dist
+	else:
+		alert_label.text = "<<< SWIPE LEFT [Q]  |  RIGHT [E] >>> (%.0f m)" % dist
+
+
+func _on_mode_pressed() -> void:
+	InputManager.cycle_control_mode()
+
+
+func _on_control_mode_changed(_new_mode: int) -> void:
+	_refresh_control_mode_ui()
+
+
+func _refresh_control_mode_ui() -> void:
+	btn_mode.text = "Input: %s [M]" % InputManager.get_control_mode_name()
+	touch_row.visible = (InputManager.get_control_mode() == InputManager.ControlMode.TOUCH_BUTTONS)
+
+
+func _on_run_started(_vehicle_id: StringName) -> void:
+	_origin_shifts = 0
+	_crashed_reason = &""
+	crash_label.visible = false
+	perfect_label.visible = false
+	alert_label.visible = false
+
+
+func _on_perfect_action(action_id: StringName) -> void:
+	perfect_label.text = "PERFECT %s!" % String(action_id).to_upper()
+	perfect_label.visible = true
+	_perfect_timer = 1.2
+
+
+func _on_guardrail_scraped(_side: int) -> void:
+	_scrape_timer = 0.35
+
+
+func _on_player_crashed(reason: StringName) -> void:
+	_crashed_reason = reason
+	crash_label.text = "CRASHED (%s) - Press [R] or Restart" % String(_crashed_reason)
+	crash_label.visible = true
+
+
+func _on_origin_shifted(_shift_delta: Vector3, total_shifts: int) -> void:
+	_origin_shifts = total_shifts
+
+
+func _apply_safe_area() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var safe: Rect2i = DisplayServer.get_display_safe_area()
+	var win_size: Vector2i = DisplayServer.window_get_size()
+	if win_size.x <= 0 or win_size.y <= 0:
+		return
+	var left_pad: int = maxi(16, safe.position.x)
+	var top_pad: int = maxi(12, safe.position.y)
+	var right_pad: int = maxi(16, win_size.x - (safe.position.x + safe.size.x))
+	var bottom_pad: int = maxi(12, win_size.y - (safe.position.y + safe.size.y))
+	safe_root.add_theme_constant_override("margin_left", left_pad)
+	safe_root.add_theme_constant_override("margin_top", top_pad)
+	safe_root.add_theme_constant_override("margin_right", right_pad)
+	safe_root.add_theme_constant_override("margin_bottom", bottom_pad)

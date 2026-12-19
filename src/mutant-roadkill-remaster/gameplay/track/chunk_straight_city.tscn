@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/track/track_chunk.gd" id="1_chunk"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_RoadCity"]
+albedo_color = Color(0.22, 0.23, 0.26, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_RoadCity"]
+material = SubResource("Mat_RoadCity")
+size = Vector3(24, 0.5, 80)
+
+[sub_resource type="BoxShape3D" id="Shape_RoadCity"]
+size = Vector3(24, 0.5, 80)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Stripe"]
+albedo_color = Color(0.92, 0.78, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_Stripe"]
+material = SubResource("Mat_Stripe")
+size = Vector3(0.4, 0.04, 80)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Rail"]
+albedo_color = Color(0.48, 0.5, 0.55, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_Rail"]
+material = SubResource("Mat_Rail")
+size = Vector3(0.8, 1.2, 80)
+
+[sub_resource type="BoxShape3D" id="Shape_Rail"]
+size = Vector3(0.8, 2.0, 80)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Building"]
+albedo_color = Color(0.32, 0.34, 0.39, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_BuildingTall"]
+material = SubResource("Mat_Building")
+size = Vector3(12, 18, 24)
+
+[sub_resource type="BoxMesh" id="Mesh_BuildingLow"]
+material = SubResource("Mat_Building")
+size = Vector3(10, 10, 20)
+
+[node name="ChunkStraightCity" type="Node3D"]
+script = ExtResource("1_chunk")
+pool_id = &"straight_city"
+biome_id = &"city"
+chunk_kind = 0
+chunk_length = 80.0
+
+[node name="RoadBody" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -40)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoadBody"]
+mesh = SubResource("Mesh_RoadCity")
+
+[node name="Collision" type="CollisionShape3D" parent="RoadBody"]
+shape = SubResource("Shape_RoadCity")
+
+[node name="CenterStripe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -40)
+mesh = SubResource("Mesh_Stripe")
+
+[node name="GuardrailLeft" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.6, -40)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="GuardrailLeft"]
+mesh = SubResource("Mesh_Rail")
+
+[node name="Collision" type="CollisionShape3D" parent="GuardrailLeft"]
+shape = SubResource("Shape_Rail")
+
+[node name="GuardrailRight" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 0.6, -40)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="GuardrailRight"]
+mesh = SubResource("Mesh_Rail")
+
+[node name="Collision" type="CollisionShape3D" parent="GuardrailRight"]
+shape = SubResource("Shape_Rail")
+
+[node name="PropLeft1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 9, -20)
+mesh = SubResource("Mesh_BuildingTall")
+
+[node name="PropLeft2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 5, -60)
+mesh = SubResource("Mesh_BuildingLow")
+
+[node name="PropRight1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 5, -22)
+mesh = SubResource("Mesh_BuildingLow")
+
+[node name="PropRight2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 9, -62)
+mesh = SubResource("Mesh_BuildingTall")

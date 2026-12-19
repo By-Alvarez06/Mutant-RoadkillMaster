@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/debug_hud.gd" id="1_hud"]
+
+[node name="DebugHUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="SafeRoot" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="TopRow" type="HBoxContainer" parent="SafeRoot"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="TelemetryPanel" type="PanelContainer" parent="SafeRoot/TopRow"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TelemetryLabel" type="Label" parent="SafeRoot/TopRow/TelemetryPanel"]
+layout_mode = 2
+text = "Loading telemetry..."
+
+[node name="CenterAlerts" type="VBoxContainer" parent="SafeRoot/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+
+[node name="AlertLabel" type="Label" parent="SafeRoot/TopRow/CenterAlerts"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.15, 1)
+theme_override_font_sizes/font_size = 24
+text = "SWIPE!"
+horizontal_alignment = 1
+
+[node name="PerfectLabel" type="Label" parent="SafeRoot/TopRow/CenterAlerts"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 1, 0.45, 1)
+theme_override_font_sizes/font_size = 22
+text = "PERFECT DRIFT!"
+horizontal_alignment = 1
+
+[node name="CrashLabel" type="Label" parent="SafeRoot/TopRow/CenterAlerts"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.3, 0.25, 1)
+theme_override_font_sizes/font_size = 24
+text = "CRASHED!"
+horizontal_alignment = 1
+
+[node name="ActionButtons" type="VBoxContainer" parent="SafeRoot/TopRow"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BtnVehicle" type="Button" parent="SafeRoot/TopRow/ActionButtons"]
+layout_mode = 2
+focus_mode = 0
+text = "Vehicle [V]"
+
+[node name="BtnMode" type="Button" parent="SafeRoot/TopRow/ActionButtons"]
+layout_mode = 2
+focus_mode = 0
+text = "Input: KEYBOARD [M]"
+
+[node name="BtnCalibrate" type="Button" parent="SafeRoot/TopRow/ActionButtons"]
+layout_mode = 2
+focus_mode = 0
+text = "Calibrate Tilt [C]"
+
+[node name="BtnRestart" type="Button" parent="SafeRoot/TopRow/ActionButtons"]
+layout_mode = 2
+focus_mode = 0
+text = "Restart [R]"
+
+[node name="BottomTouchRow" type="HBoxContainer" parent="SafeRoot"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="BtnTouchLeft" type="Button" parent="SafeRoot/BottomTouchRow"]
+custom_minimum_size = Vector2(120, 96)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 32
+text = "<"
+
+[node name="Spacer" type="Control" parent="SafeRoot/BottomTouchRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="BtnTouchRight" type="Button" parent="SafeRoot/BottomTouchRow"]
+custom_minimum_size = Vector2(120, 96)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 32
+text = ">"

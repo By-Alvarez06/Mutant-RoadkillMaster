@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/track/track_chunk.gd" id="1_chunk"]
+[ext_resource type="Script" path="res://gameplay/track/corner_trigger.gd" id="2_trig"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_Road"]
+albedo_color = Color(0.24, 0.25, 0.29, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_Entry"]
+material = SubResource("Mat_Road")
+size = Vector3(24, 0.5, 38)
+
+[sub_resource type="BoxMesh" id="Mesh_Cross"]
+material = SubResource("Mat_Road")
+size = Vector3(100, 0.5, 24)
+
+[sub_resource type="BoxShape3D" id="Shape_Entry"]
+size = Vector3(24, 0.5, 38)
+
+[sub_resource type="BoxShape3D" id="Shape_Cross"]
+size = Vector3(100, 0.5, 24)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Barrier"]
+albedo_color = Color(0.95, 0.35, 0.1, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontBarrier"]
+material = SubResource("Mat_Barrier")
+size = Vector3(100, 4, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_FrontBarrier"]
+size = Vector3(100, 4, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_Trigger"]
+size = Vector3(24, 6, 50)
+
+[node name="ChunkCornerT" type="Node3D"]
+script = ExtResource("1_chunk")
+pool_id = &"corner_t"
+biome_id = &"city"
+chunk_kind = 4
+chunk_length = 100.0
+corner_center_z = -50.0
+allowed_turn_mask = 3
+
+[node name="RoadBody" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshEntry" type="MeshInstance3D" parent="RoadBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -19)
+mesh = SubResource("Mesh_Entry")
+
+[node name="ColEntry" type="CollisionShape3D" parent="RoadBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -19)
+shape = SubResource("Shape_Entry")
+
+[node name="MeshCross" type="MeshInstance3D" parent="RoadBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -50)
+mesh = SubResource("Mesh_Cross")
+
+[node name="ColCross" type="CollisionShape3D" parent="RoadBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -50)
+shape = SubResource("Shape_Cross")
+
+[node name="DeadEndBarrier" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="FrontMesh" type="MeshInstance3D" parent="DeadEndBarrier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -62.5)
+mesh = SubResource("Mesh_FrontBarrier")
+
+[node name="FrontCol" type="CollisionShape3D" parent="DeadEndBarrier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -62.5)
+shape = SubResource("Shape_FrontBarrier")
+
+[node name="CornerTrigger" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -25)
+script = ExtResource("2_trig")
+
+[node name="Shape" type="CollisionShape3D" parent="CornerTrigger"]
+shape = SubResource("Shape_Trigger")

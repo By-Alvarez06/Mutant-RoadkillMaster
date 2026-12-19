@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/vehicle/car_controller.gd" id="1_car"]
+
+[sub_resource type="BoxShape3D" id="Shape_Car"]
+size = Vector3(2.4, 1.65, 5.15)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Chassis"]
+albedo_color = Color(0.78, 0.22, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_Chassis"]
+material = SubResource("Mat_Chassis")
+size = Vector3(2.4, 0.85, 5.15)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Cabin"]
+albedo_color = Color(0.15, 0.18, 0.22, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_Cabin"]
+material = SubResource("Mat_Cabin")
+size = Vector3(1.96, 0.62, 2.47)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wheel"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_Wheel"]
+material = SubResource("Mat_Wheel")
+top_radius = 0.45
+bottom_radius = 0.45
+height = 0.36
+
+[node name="CarController" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 69
+script = ExtResource("1_car")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+shape = SubResource("Shape_Car")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="ChassisMesh" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+mesh = SubResource("Mesh_Chassis")
+
+[node name="CabinMesh" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, 0.3)
+mesh = SubResource("Mesh_Cabin")
+
+[node name="WheelFL" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -1.2, 0.45, -1.65)
+mesh = SubResource("Mesh_Wheel")
+
+[node name="WheelFR" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 1.2, 0.45, -1.65)
+mesh = SubResource("Mesh_Wheel")
+
+[node name="WheelRL" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -1.2, 0.45, 1.65)
+mesh = SubResource("Mesh_Wheel")
+
+[node name="WheelRR" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 1.2, 0.45, 1.65)
+mesh = SubResource("Mesh_Wheel")
+
+[node name="MonsterSlotLF" type="Marker3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.9, -1.1)
+
+[node name="MonsterSlotLB" type="Marker3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.9, 1.1)
+
+[node name="MonsterSlotRF" type="Marker3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.9, -1.1)
+
+[node name="MonsterSlotRB" type="Marker3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.9, 1.1)

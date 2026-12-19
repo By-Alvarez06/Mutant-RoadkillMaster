@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "road_width": 24.0,
+  "straight_chunk_length": 80.0,
+  "corner_chunk_size": 100.0,
+  "chunks_ahead": 6,
+  "chunks_behind": 1,
+  "corner_t_preview_chunks": 2,
+  "floating_origin_threshold": 500.0,
+  "corner_constants": {
+    "radius": 30.0,
+    "alert_distance": 65.0,
+    "start_distance": 50.0,
+    "dead_distance": 10.0,
+    "perfect_min_distance": 20.0,
+    "perfect_max_distance": 40.0
+  },
+  "fog": {
+    "enabled": true,
+    "begin": 200.0,
+    "end": 350.0,
+    "color": [0.5608, 0.5961, 0.6706, 1.0]
+  },
+  "pool_prewarm": {
+    "straight_city": 14,
+    "straight_desert": 12,
+    "transition_city_desert": 2,
+    "transition_desert_city": 2,
+    "corner_left": 3,
+    "corner_right": 3,
+    "corner_t": 3
+  },
+  "level_sequence": [
+    {
+      "id": "city_intro_1",
+      "biome": "city",
+      "chunks_per_loop": 6,
+      "loops": 1,
+      "turn_interval_min": 6,
+      "turn_interval_max": 6,
+      "left_prob": 0.35,
+      "right_prob": 0.35
+    },
+    {
+      "id": "city_intro_2",
+      "biome": "city",
+      "chunks_per_loop": 3,
+      "loops": 1,
+      "turn_interval_min": 3,
+      "turn_interval_max": 3,
+      "left_prob": 0.35,
+      "right_prob": 0.35
+    },
+    {
+      "id": "city_main_1",
+      "biome": "city",
+      "chunks_per_loop": 10,
+      "loops": 2,
+      "turn_interval_min": 3,
+      "turn_interval_max": 4,
+      "left_prob": 0.35,
+      "right_prob": 0.35
+    },
+    {
+      "id": "desert_1",
+      "biome": "desert",
+      "chunks_per_loop": 10,
+      "loops": 2,
+      "turn_interval_min": -1,
+      "turn_interval_max": -1,
+      "left_prob": 0.0,
+      "right_prob": 0.0
+    },
+    {
+      "id": "city_main_2",
+      "biome": "city",
+      "chunks_per_loop": 16,
+      "loops": 1,
+      "turn_interval_min": 3,
+      "turn_interval_max": 3,
+      "left_prob": 0.35,
+      "right_prob": 0.35
+    },
+    {
+      "id": "desert_2",
+      "biome": "desert",
+      "chunks_per_loop": 10,
+      "loops": 2,
+      "turn_interval_min": -1,
+      "turn_interval_max": -1,
+      "left_prob": 0.0,
+      "right_prob": 0.0
+    },
+    {
+      "id": "city_endless",
+      "biome": "city",
+      "chunks_per_loop": 16,
+      "loops": 0,
+      "turn_interval_min": 3,
+      "turn_interval_max": 3,
+      "left_prob": 0.35,
+      "right_prob": 0.35
+    }
+  ]
+}
