@@ -9,6 +9,8 @@ const OBSTACLES_PATH: String = "res://data/obstacles.json"
 const MUTANTS_PATH: String = "res://data/mutants.json"
 const WEAPONS_PATH: String = "res://data/weapons.json"
 const POWERUPS_PATH: String = "res://data/powerups.json"
+const ECONOMY_PATH: String = "res://data/economy.json"
+const MISSIONS_PATH: String = "res://data/missions.json"
 
 var _vehicles_by_id: Dictionary = {}
 var _vehicle_ids: Array[StringName] = []
@@ -21,6 +23,8 @@ var _mutants_by_id: Dictionary = {}
 var _mutant_ids: Array[StringName] = []
 var _weapons_config: Dictionary = {}
 var _powerups_config: Dictionary = {}
+var _economy_config: Dictionary = {}
+var _missions_config: Dictionary = {}
 var _loaded: bool = false
 
 
@@ -40,6 +44,8 @@ func reload_all() -> void:
 	_mutant_ids.clear()
 	_weapons_config.clear()
 	_powerups_config.clear()
+	_economy_config.clear()
+	_missions_config.clear()
 	_loaded = false
 
 	var vehicles_root: Dictionary = _load_json_dict(VEHICLES_PATH)
@@ -49,8 +55,10 @@ func reload_all() -> void:
 	var mutants_root: Dictionary = _load_json_dict(MUTANTS_PATH)
 	var weapons_root: Dictionary = _load_json_dict(WEAPONS_PATH)
 	var powerups_root: Dictionary = _load_json_dict(POWERUPS_PATH)
+	var economy_root: Dictionary = _load_json_dict(ECONOMY_PATH)
+	var missions_root: Dictionary = _load_json_dict(MISSIONS_PATH)
 
-	if vehicles_root.is_empty() or track_root.is_empty() or controls_root.is_empty() or obstacles_root.is_empty() or mutants_root.is_empty() or weapons_root.is_empty() or powerups_root.is_empty():
+	if vehicles_root.is_empty() or track_root.is_empty() or controls_root.is_empty() or obstacles_root.is_empty() or mutants_root.is_empty() or weapons_root.is_empty() or powerups_root.is_empty() or economy_root.is_empty() or missions_root.is_empty():
 		push_error("DataManager: Failed to load one or more required JSON configs.")
 		return
 
@@ -68,6 +76,10 @@ func reload_all() -> void:
 		return
 	if not _validate_powerups_config(powerups_root):
 		return
+	if not _validate_economy_config(economy_root):
+		return
+	if not _validate_missions_config(missions_root):
+		return
 
 	_track_config = track_root
 	_controls_config = controls_root
@@ -75,6 +87,8 @@ func reload_all() -> void:
 	_mutants_config = mutants_root
 	_weapons_config = weapons_root
 	_powerups_config = powerups_root
+	_economy_config = economy_root
+	_missions_config = missions_root
 	_loaded = true
 
 
@@ -157,6 +171,41 @@ func get_coin_bag_amount(level: int) -> int:
 
 func get_repair_kit_level(level: int) -> Dictionary:
 	return _get_level_entry(_powerups_config.get("repair_kit_levels", []) as Array, level)
+
+
+func get_economy_config() -> Dictionary:
+	return _economy_config
+
+
+func get_missions_config() -> Dictionary:
+	return _missions_config
+
+
+func get_vehicle_economy(vehicle_id: StringName) -> Dictionary:
+	var target: String = String(vehicle_id)
+	for entry_var: Variant in (_economy_config.get("vehicles", []) as Array):
+		var d: Dictionary = entry_var as Dictionary
+		if str(d.get("id", "")) == target:
+			return d
+	return {}
+
+
+func get_upgrade_tree_config(tree_id: StringName) -> Dictionary:
+	var target: String = String(tree_id)
+	for entry_var: Variant in (_economy_config.get("upgrade_trees", []) as Array):
+		var d: Dictionary = entry_var as Dictionary
+		if str(d.get("id", "")) == target:
+			return d
+	return {}
+
+
+func get_item_config(item_id: StringName) -> Dictionary:
+	var target: String = String(item_id)
+	for entry_var: Variant in (_economy_config.get("items", []) as Array):
+		var d: Dictionary = entry_var as Dictionary
+		if str(d.get("id", "")) == target:
+			return d
+	return {}
 
 
 func _get_level_entry(levels: Array, level: int) -> Dictionary:
@@ -290,4 +339,23 @@ func _validate_powerups_config(root: Dictionary) -> bool:
 		if not root.has(key):
 			push_error("DataManager: powerups.json missing required key '%s'." % key)
 			return false
+	return true
+
+
+func _validate_economy_config(root: Dictionary) -> bool:
+	var required: Array[String] = ["starter_profile", "vehicles", "upgrade_trees", "items", "revive"]
+	for key: String in required:
+		if not root.has(key):
+			push_error("DataManager: economy.json missing required key '%s'." % key)
+			return false
+	return true
+
+
+func _validate_missions_config(root: Dictionary) -> bool:
+	if not root.has("missions") or not (root["missions"] is Array):
+		push_error("DataManager: missions.json missing 'missions' array.")
+		return false
+	if (root["missions"] as Array).size() < 24:
+		push_error("DataManager: missions.json must contain at least 24 missions.")
+		return false
 	return true

@@ -2,7 +2,7 @@
 
 - **ID:** `SPEC-004`
 - **Título:** Economía Offline, Garaje y UI Responsiva
-- **Estado:** `Borrador / Pendiente de Aprobación`
+- **Estado:** `Aprobada / Cerrada`
 - **Metodología:** Spec-Driven Development (SDD) — *Specify → Plan → Tasks → Implement → Verify* (`Context.md`)
 - **Dependencias:** [SPEC-000-apk-audit.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/specs/SPEC-000-apk-audit.md) (`Cerrada`), [SPEC-001-base-architecture-greybox.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/specs/SPEC-001-base-architecture-greybox.md) (`Cerrada`), [SPEC-002-combat-obstacles-mutants.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/specs/SPEC-002-combat-obstacles-mutants.md) (`Cerrada`), [SPEC-003-powerups-weapons-gamefeel.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/specs/SPEC-003-powerups-weapons-gamefeel.md) (`Cerrada`), [GDD_Reference.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/reference/GDD_Reference.md), [ADR-001-arcade-vehicle-and-corner-system.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/adr/ADR-001-arcade-vehicle-and-corner-system.md)
 
@@ -149,7 +149,7 @@ Conversión directa desde `GDD_Reference.md` sustituyendo `HC` por `SC` + `Estre
 | | `Super Headstart (3.0 mi)` ×1 | — | `2,500 SC` | |
 | | `Revive ×3` | — | `2,200 SC` | Alternativa sin ítem: `100 / 250 / 1,000 SC` |
 | | `Bounty Hunter (3× SC)` ×1 | — | `1,500 SC` | Dura 1 carrera |
-| | `Coin Doubler (2× SC)` | — | `35,000 SC` | Desbloqueo único permanente |
+| | `Coin Doubler (2× SC)` | — | `100,000 SC` | Desbloqueo único permanente |
 
 ### 2. Arquitectura y Mapa de Archivos (`SPEC-004`)
 ```text
@@ -182,37 +182,28 @@ src/mutant-roadkill-remaster/
     └── debug_hud.gd / .tscn            [EXTENDER: ocultable con F3 / toggle ajustes; keep compatibilidad tests]
 ```
 
-### 3. Decisiones Pendientes de Confirmación antes de Implementar
-Antes de escribir el código de `SPEC-004`, confírmame estas **3 decisiones**:
-
-1. **Requisitos de Estrellas para desbloquear vehículos (en modo Offline):**
-   - **Opción A (Recomendada — Estrellas reescaladas + SC):** Mantener la progresión por Estrellas de misiones con umbrales reescalados a partidas offline (`0 / 5 / 12 / 20 / 30 / 42 / 50 / 65 Estrellas` como en la tabla propuesta), dando sentido real al sistema de misiones sin volverse interminable (como las `1,000` estrellas del F2P original).
-   - **Opción B (Solo `SC`, sin candado de Estrellas):** Permitir comprar cualquier vehículo en cuanto se reúna su precio en `SC` (dejando las misiones solo como fuente extra de `SC`).
-
-2. **Pantalla de *Revive* (9 s) al morir:**
-   - **Opción A (Recomendada — Fiel al flujo del APK):** Mostrar `ReviveOverlay` con cuenta atrás de `9 s` (solo si queda algún revive disponible en la carrera, máx. 3 por run, pagando con ítem `Revive` o `100 / 250 / 1,000 SC`) con botón rápido `Skip` para pasar de inmediato a Resultados.
-   - **Opción B (Sin *Revive*, directo a Resultados):** Ir siempre directo a `ResultOverlay` al morir, como en `GameOverOverlay` de `SPEC-002`.
-
-3. **Visibilidad del `GameplayHUD` limpio vs `DebugHUD` al iniciar:**
-   - **Opción A (Recomendada):** Al entrar en `PLAY`, mostrar el nuevo **`GameplayHUD` limpio y responsivo** (armadura, energía, distancia, `SC`, combo, arma/powerup activo, `Super Bomb`, `Headstart`, `Pause`), y ocultar `DebugHUD` por defecto (activable en cualquier momento desde `SettingsMenu` o pulsando `[F3]`).
-   - **Opción B:** Mantener `DebugHUD` visible también por defecto encima del `GameplayHUD` hasta `SPEC-005`.
+### 3. Decisiones Confirmadas de Diseño
+1. **Requisitos de Estrellas para desbloquear vehículos:** **Opción A (Estrellas reescaladas + `SC`)** — `0 / 5 / 12 / 20 / 30 / 42 / 50 / 65` Estrellas de misiones más precio en `SC`.
+2. **Pantalla de *Revive* (9 s) al morir:** **Opción A** — mostrar `ReviveOverlay` con cuenta regresiva de `9 s` (consumiendo ítem `Revive` o `100 / 250 / 1,000 SC`) con botón rápido `Skip`.
+3. **Visibilidad de `GameplayHUD` vs `DebugHUD`:** **Opción A** — mostrar el nuevo `GameplayHUD` limpio y responsivo por defecto en partida; `DebugHUD` queda oculto tras el toggle `[F3]` / `SettingsMenu`.
+4. **Precio del `Coin Doubler (2× SC)`:** ajustado a **`100,000 SC`** (compra única permanente).
 
 ---
 
 ## Parte C — TASKS (Ordenadas por Dependencias)
 
-1. **`T-01` — Tablas `economy.json`, `missions.json` y `DataManager`:** crear ambos archivos JSON offline y extender `core/data_manager.gd` con validación y getters tipados.
-2. **`T-02` — Señales `EventBus`, `InputManager` (`[F3]`) y `AudioManager`:** extender señales económicas/UI/misiones y añadir control de volumen maestro + sensibilidad/offset configurables.
-3. **`T-03` — `SaveManager` (Autoload):** implementar persistencia JSON atómica (`.tmp` + `.bak`), migración de esquema, validación de integridad y API completa de saldo, vehículos, árboles de mejora, inventario y ajustes.
-4. **`T-04` — `MissionManager` (Autoload):** implementar rotación de 3 misiones activas, seguimiento en tiempo real por `EventBus` y acreditación automática de `SC` + `Estrellas`.
-5. **`T-05` — Integración de Economía/Consumibles en Gameplay:** conectar niveles individuales por árbol en `PowerUpManager`/`WeaponSystem`, multiplicadores `2×`/`3×` en `CombatManager`, `Headstart`/`Super Headstart` en `CarController`, y flujo de `Revive` con limpieza segura del entorno.
-6. **`T-06` — `GameplayHUD` Responsivo (*Safe Areas* 20:9 / 21:9):** crear escena y script del HUD limpio de carrera con controles táctiles, barras de HP/energía/powerups y botones `Super Bomb` / `Headstart` / `Pause`.
-7. **`T-07` — `MainMenu`, `PauseOverlay`, `ReviveOverlay` y `ResultOverlay`:** crear todas las pantallas del bucle principal con navegación limpia y acreditación final de carrera.
-8. **`T-08` — `GarageMenu` (`Vehicles` / `Upgrades` / `Items`):** implementar tarjetas de los 8 vehículos con barras, compra/equipado de los 6 árboles individuales y tienda de consumibles.
-9. **`T-09` — `MissionsOverlay` y `SettingsMenu`:** implementar visor de misiones activas y pantalla de ajustes conectada en tiempo real a `InputManager`, `AudioManager`, `HapticsManager` y `DebugHUD`.
-10. **`T-10` — Router e Integración en `GreyboxMain`:** añadir estados (`MENU`/`PLAYING`/`PAUSED`/`REVIVE`/`RESULTS`), escenario vivo de fondo para el menú principal y soporte toggle `[F3]` de `DebugHUD` sin romper los tests de `SPEC-001..003`.
-11. **`T-11` — Verificación Automática (`tools/verify_spec004.gd`):** implementar y ejecutar pruebas *headless* cubriendo `CA-01`..`CA-10` (usando perfil temporal aislado y comprobando `runtime_allocations == 0`) además de re-ejecutar `verify_spec001.gd`, `verify_spec002.gd` y `verify_spec003.gd`.
-12. **`T-12` — Cierre Documental y Prueba Interactiva:** actualizar checkboxes y estado en `SPEC-004` y presentar controles/pantallas para prueba interactiva en Godot (`F5`).
+- [x] **`T-01` — Tablas `economy.json`, `missions.json` y `DataManager`:** crear ambos archivos JSON offline y extender `core/data_manager.gd` con validación y getters tipados.
+- [x] **`T-02` — Señales `EventBus`, `InputManager` (`[F3]`) y `AudioManager`:** extender señales económicas/UI/misiones y añadir control de volumen maestro + sensibilidad/offset configurables.
+- [x] **`T-03` — `SaveManager` (Autoload):** implementar persistencia JSON atómica (`.tmp` + `.bak`), migración de esquema, validación de integridad y API completa de saldo, vehículos, árboles de mejora, inventario y ajustes.
+- [x] **`T-04` — `MissionManager` (Autoload):** implementar rotación de 3 misiones activas, seguimiento en tiempo real por `EventBus` y acreditación automática de `SC` + `Estrellas`.
+- [x] **`T-05` — Integración de Economía/Consumibles en Gameplay:** conectar niveles individuales por árbol en `PowerUpManager`/`WeaponSystem`, multiplicadores `2×`/`3×` en `CombatManager`, `Headstart`/`Super Headstart` en `CarController`, y flujo de `Revive` con limpieza segura del entorno.
+- [x] **`T-06` — `GameplayHUD` Responsivo (*Safe Areas* 20:9 / 21:9):** crear escena y script del HUD limpio de carrera con controles táctiles, barras de HP/energía/powerups y botones `Super Bomb` / `Headstart` / `Pause`.
+- [x] **`T-07` — `MainMenu`, `PauseOverlay`, `ReviveOverlay` y `ResultOverlay`:** crear todas las pantallas del bucle principal con navegación limpia y acreditación final de carrera.
+- [x] **`T-08` — `GarageMenu` (`Vehicles` / `Upgrades` / `Items`):** implementar tarjetas de los 8 vehículos con barras, compra/equipado de los 6 árboles individuales y tienda de consumibles.
+- [x] **`T-09` — `MissionsOverlay` y `SettingsMenu`:** implementar visor de misiones activas y pantalla de ajustes conectada en tiempo real a `InputManager`, `AudioManager`, `HapticsManager` y `DebugHUD`.
+- [x] **`T-10` — Router e Integración en `GreyboxMain`:** añadir estados (`MENU`/`PLAYING`/`PAUSED`/`REVIVE`/`RESULTS`), escenario vivo de fondo para el menú principal y soporte toggle `[F3]` de `DebugHUD` sin romper los tests de `SPEC-001..003`.
+- [x] **`T-11` — Verificación Automática (`tools/verify_spec004.gd`):** implementar y ejecutar pruebas *headless* cubriendo `CA-01`..`CA-10` (usando perfil temporal aislado y comprobando `runtime_allocations == 0`) además de re-ejecutar `verify_spec001.gd`, `verify_spec002.gd` y `verify_spec003.gd`.
+- [x] **`T-12` — Cierre Documental y Prueba Interactiva:** actualizar checkboxes y estado en `SPEC-004` y presentar controles/pantallas para prueba interactiva en Godot (`F5`).
 
 ---
 

@@ -6,6 +6,7 @@ const SAMPLE_RATE: int = 22050
 const POOL_SIZE: int = 12
 
 var muted: bool = false
+var master_volume: float = 1.0
 
 var _clips: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
@@ -14,6 +15,7 @@ var _is_headless: bool = false
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_is_headless = (DisplayServer.get_name() == "headless")
 	_build_player_pool()
 	_synthesize_all_clips()
@@ -25,14 +27,22 @@ func get_clip_count() -> int:
 
 
 func play_sfx(sfx_id: StringName, pitch_scale: float = 1.0, volume_db: float = -6.0) -> void:
-	if muted or _is_headless or not _clips.has(sfx_id) or _players.is_empty():
+	if muted or master_volume <= 0.01 or _is_headless or not _clips.has(sfx_id) or _players.is_empty():
 		return
 	var player: AudioStreamPlayer = _players[_next_player_idx]
 	_next_player_idx = (_next_player_idx + 1) % _players.size()
 	player.stream = _clips[sfx_id] as AudioStreamWAV
 	player.pitch_scale = clampf(pitch_scale, 0.5, 2.0)
-	player.volume_db = volume_db
+	player.volume_db = volume_db + linear_to_db(clampf(master_volume, 0.01, 1.0))
 	player.play()
+
+
+func set_master_volume(vol: float) -> void:
+	master_volume = clampf(vol, 0.0, 1.0)
+
+
+func set_muted(is_muted: bool) -> void:
+	muted = is_muted
 
 
 func _build_player_pool() -> void:

@@ -34,3 +34,11 @@ signal weapon_fired(weapon_type: StringName, ammo_left: int, ammo_max: int)
 signal weapon_ammo_changed(weapon_type: StringName, ammo_left: int, ammo_max: int)
 signal super_bomb_triggered(origin: Vector3, kills_in_blast: int)
 signal collectible_picked(kind_id: StringName)
+
+# SPEC-004: Offline Economy, Save Profile, Missions, and UI Flow
+signal profile_updated()
+signal mission_progress_updated(active_missions: Array)
+signal mission_completed(mission_id: StringName, title: String, reward_sc: int, reward_stars: int)
+signal shop_purchase_completed(category: StringName, item_id: StringName, cost_sc: int)
+signal revive_prompt_opened(cost_sc: int, has_item: bool, countdown_sec: float)
+signal player_revived(revive_count: int)

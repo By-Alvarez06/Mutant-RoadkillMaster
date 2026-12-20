@@ -25,7 +25,10 @@ var max_hp: int = 2
 var current_hp: int = 2
 var is_invulnerable_boost: bool = false
 var is_nitro_active: bool = false
+var is_headstart_active: bool = false
 var nitro_speed_mult: float = 1.0
+var _headstart_remaining_m: float = 0.0
+var _headstart_speed: float = 260.0
 
 # Vehicle stats loaded from vehicles.json
 var _display_name: String = "Old Muscle"
@@ -209,7 +212,9 @@ func reset_run(v_id: StringName = &"") -> void:
 	is_crashed = false
 	is_invulnerable_boost = false
 	is_nitro_active = false
+	is_headstart_active = false
 	nitro_speed_mult = 1.0
+	_headstart_remaining_m = 0.0
 	_scrape_timer = 0.0
 	if turret_mount != null:
 		turret_mount.visible = false
@@ -256,12 +261,51 @@ func has_fast_meter() -> bool:
 
 
 func is_invulnerable() -> bool:
-	return is_invulnerable_boost or is_nitro_active
+	return is_invulnerable_boost or is_nitro_active or is_headstart_active
 
 
 func set_nitro_state(active: bool, spd_mult: float = 1.0) -> void:
 	is_nitro_active = active
 	nitro_speed_mult = maxf(1.0, spd_mult) if active else 1.0
+
+
+func start_headstart(dist_m: float, speed_mps: float) -> void:
+	if is_crashed or dist_m <= 0.0:
+		return
+	is_headstart_active = true
+	is_nitro_active = true
+	_headstart_remaining_m = dist_m
+	_headstart_speed = maxf(120.0, speed_mps)
+	nitro_speed_mult = _headstart_speed / maxf(1.0, _nitro_max_speed)
+
+
+func revive_car(post_invuln_sec: float = 2.5) -> void:
+	is_crashed = false
+	current_hp = max_hp
+	mutant_tip_roll_deg = 0.0
+	_invuln_timer = post_invuln_sec
+	_slowdown_timer = 0.0
+	_slowdown_factor = 1.0
+	clear_all_slots()
+
+	# Center laterally on the active lane so wall/corner crashes recover cleanly (CB-03)
+	var right: Vector3 = TrackChunk.heading_to_right(heading_idx)
+	if absf(lateral_offset) > 0.01:
+		global_position -= right * lateral_offset
+	lateral_offset = 0.0
+	lateral_velocity = 0.0
+
+	if visual_root != null:
+		visual_root.position = Vector3.ZERO
+		visual_root.rotation = Vector3.ZERO
+
+	current_speed = _get_grade_target_speed(distance_meters)
+	EventBus.player_hp_changed.emit(current_hp, max_hp)
+
+	if cornering_state == CorneringState.IN_DEAD_CORNER_ZONE and _active_corner != null:
+		var auto_dir: int = -1 if _active_corner.allows_direction(-1) else 1
+		EventBus.corner_turn_executed.emit(auto_dir, false)
+		_begin_auto_cornering(_active_corner, auto_dir)
 
 
 func set_turret_visible(vis: bool, world_target: Vector3 = Vector3.ZERO) -> void:
@@ -483,10 +527,22 @@ func _physics_process(delta: float) -> void:
 
 	var target_spd: float = _get_grade_target_speed(distance_meters) * _slowdown_factor
 	var accel_rate: float = _forward_accel
-	if is_nitro_active:
+	if is_headstart_active:
+		target_spd = _headstart_speed
+		accel_rate = _forward_accel * 8.0
+	elif is_nitro_active:
 		target_spd = maxf(target_spd, _nitro_max_speed * nitro_speed_mult)
 		accel_rate = _forward_accel * 3.0
 	current_speed = move_toward(current_speed, target_spd, accel_rate * delta)
+
+	if is_headstart_active:
+		_headstart_remaining_m -= current_speed * delta
+		if _headstart_remaining_m <= 0.0:
+			is_headstart_active = false
+			is_nitro_active = false
+			nitro_speed_mult = 1.0
+			_invuln_timer = 1.5
+			current_speed = _get_grade_target_speed(distance_meters)
 
 	if cornering_state == CorneringState.AUTO_CORNERING:
 		_step_auto_cornering(delta)
@@ -597,7 +653,8 @@ func _update_corner_detection() -> void:
 	if _dist_to_active_corner <= _corner_start_dist:
 		_set_corner_state(CorneringState.IN_LIVE_CORNER_ZONE, next_corner.allowed_turn_mask)
 		EventBus.corner_approached.emit(next_corner.allowed_turn_mask, _dist_to_active_corner)
-		if is_nitro_active and _dist_to_active_corner <= 26.0 and _dist_to_active_corner > _corner_dead_dist:
+		var assisted_trigger_dist: float = 45.0 if is_headstart_active else 26.0
+		if (is_nitro_active or is_headstart_active) and _dist_to_active_corner <= assisted_trigger_dist and _dist_to_active_corner > _corner_dead_dist:
 			var auto_dir: int = -1 if next_corner.allows_direction(-1) else 1
 			EventBus.corner_turn_executed.emit(auto_dir, false)
 			_begin_auto_cornering(next_corner, auto_dir)

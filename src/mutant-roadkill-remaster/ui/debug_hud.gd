@@ -40,6 +40,7 @@ var _right_held: bool = false
 
 func _ready() -> void:
 	_apply_safe_area()
+	visible = bool(SaveManager.get_setting("debug_overlay_enabled", false))
 	btn_vehicle.pressed.connect(func() -> void: cycle_vehicle_pressed.emit())
 	btn_mode.pressed.connect(_on_mode_pressed)
 	btn_calibrate.pressed.connect(func() -> void: InputManager.calibrate_tilt())

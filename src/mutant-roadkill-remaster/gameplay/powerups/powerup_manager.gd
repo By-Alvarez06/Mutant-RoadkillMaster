@@ -38,6 +38,7 @@ var _super_bomb_dmg: float = 1200.0
 var _super_bomb_radius: float = 100.0
 var _super_bomb_start_charges: int = 3
 var _debug_cycle_idx: int = 0
+var _use_override_level: bool = false
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -72,7 +73,8 @@ func reset_run() -> void:
 	repair_timer = 0.0
 	_nitro_vfx_timer = 0.0
 	_shock_pulse_timer = 0.0
-	super_bomb_charges = _super_bomb_start_charges
+	_use_override_level = false
+	super_bomb_charges = SaveManager.get_item_count(&"super_bomb")
 
 	if _car != null:
 		_car.set_nitro_state(false, 1.0)
@@ -84,11 +86,19 @@ func reset_run() -> void:
 
 func set_upgrade_level(lvl: int) -> void:
 	upgrade_level = clampi(lvl, 1, 6)
+	_use_override_level = true
 
 
 func cycle_upgrade_level() -> int:
 	upgrade_level = (upgrade_level % 6) + 1
+	_use_override_level = true
 	return upgrade_level
+
+
+func get_tree_level(tree_id: StringName) -> int:
+	if _use_override_level:
+		return upgrade_level
+	return SaveManager.get_upgrade_level(tree_id)
 
 
 func debug_trigger_next_powerup() -> StringName:
@@ -120,7 +130,8 @@ func activate_powerup(kind_id: StringName) -> void:
 
 	match kind_id:
 		&"nitro_box":
-			var n_cfg: Dictionary = DataManager.get_nitrogen_level(upgrade_level)
+			var n_lvl: int = get_tree_level(&"nitro_box")
+			var n_cfg: Dictionary = DataManager.get_nitrogen_level(n_lvl)
 			var dur: float = float(n_cfg.get("duration_sec", 7.0))
 			var spd_mult: float = float(n_cfg.get("speed_mult", 1.0))
 			nitro_timer = dur
@@ -129,7 +140,8 @@ func activate_powerup(kind_id: StringName) -> void:
 			_eject_attached_for_nitro()
 			EventBus.powerup_activated.emit(&"nitro_box", dur)
 		&"shock":
-			var s_cfg: Dictionary = DataManager.get_shock_level(upgrade_level)
+			var s_lvl: int = get_tree_level(&"shock")
+			var s_cfg: Dictionary = DataManager.get_shock_level(s_lvl)
 			shock_timer = float(s_cfg.get("duration_sec", 4.0))
 			_shock_damage = float(s_cfg.get("damage", 9.0))
 			_shock_pulse_interval = float(s_cfg.get("pulse_interval_sec", 0.4))
@@ -138,29 +150,48 @@ func activate_powerup(kind_id: StringName) -> void:
 			EventBus.powerup_activated.emit(&"shock", shock_timer)
 		&"in_car_weapon":
 			if _weapon_sys != null:
-				_weapon_sys.activate_in_car(upgrade_level)
+				var ic_lvl: int = get_tree_level(&"in_car_weapon")
+				_weapon_sys.activate_in_car(ic_lvl)
 				EventBus.powerup_activated.emit(&"in_car_weapon", float(_weapon_sys.in_car_ammo))
 		&"on_car_weapon":
 			if _weapon_sys != null:
-				_weapon_sys.activate_on_car(upgrade_level, _car)
+				var oc_lvl: int = get_tree_level(&"on_car_weapon")
+				_weapon_sys.activate_on_car(oc_lvl, _car)
 				EventBus.powerup_activated.emit(&"on_car_weapon", float(_weapon_sys.on_car_ammo))
 		&"money_bag":
-			var coins: int = DataManager.get_coin_bag_amount(upgrade_level)
+			var mb_lvl: int = get_tree_level(&"money_bag")
+			var coins: int = DataManager.get_coin_bag_amount(mb_lvl)
 			if _combat_mgr != null:
 				_combat_mgr.add_bonus_coins(coins)
 			EventBus.powerup_activated.emit(&"money_bag", float(coins))
 		&"repair_kit":
-			var r_cfg: Dictionary = DataManager.get_repair_kit_level(upgrade_level)
+			var rk_lvl: int = get_tree_level(&"repair_kit")
+			var r_cfg: Dictionary = DataManager.get_repair_kit_level(rk_lvl)
 			_repair_heal_hp = int(r_cfg.get("heal_hp", 1))
 			repair_timer = maxf(0.05, float(r_cfg.get("delay_sec", 1.0)))
 			EventBus.powerup_activated.emit(&"repair_kit", repair_timer)
+
+
+func activate_headstart(is_super: bool) -> bool:
+	if _car == null or _car.is_crashed or _car.is_headstart_active:
+		return false
+	var item_id: StringName = &"super_headstart" if is_super else &"headstart"
+	if not SaveManager.consume_item(item_id, 1):
+		return false
+	var cfg: Dictionary = DataManager.get_item_config(item_id)
+	var dist_m: float = float(cfg.get("distance_m", 4828.0 if is_super else 2414.0))
+	var spd_mps: float = float(cfg.get("speed_mps", 280.0 if is_super else 260.0))
+	_car.start_headstart(dist_m, spd_mps)
+	EventBus.powerup_activated.emit(item_id, dist_m)
+	return true
 
 
 func trigger_super_bomb() -> bool:
 	if _car == null or _car.is_crashed or super_bomb_charges <= 0:
 		return false
 
-	super_bomb_charges -= 1
+	SaveManager.consume_item(&"super_bomb", 1)
+	super_bomb_charges = maxi(0, super_bomb_charges - 1)
 	var origin: Vector3 = _car.global_position
 	var rad_sq: float = _super_bomb_radius * _super_bomb_radius
 	var kills: int = 0
@@ -262,7 +293,8 @@ func _emit_shock_pulse() -> void:
 func _trigger_roulette() -> void:
 	roulette_count += 1
 	var reward_id: StringName = &""
-	var r_cfg: Dictionary = DataManager.get_repair_kit_level(upgrade_level)
+	var rk_lvl: int = get_tree_level(&"repair_kit")
+	var r_cfg: Dictionary = DataManager.get_repair_kit_level(rk_lvl)
 	var repair_interval: int = maxi(1, int(r_cfg.get("interval_activations", 10)))
 
 	# Deterministic RepairKit cycle when armored below max_hp (CB-03)
@@ -271,7 +303,7 @@ func _trigger_roulette() -> void:
 	else:
 		reward_id = _pick_weighted_roulette()
 
-	EventBus.powerup_roulette_awarded.emit(reward_id, upgrade_level)
+	EventBus.powerup_roulette_awarded.emit(reward_id, get_tree_level(reward_id))
 	activate_powerup(reward_id)
 
 

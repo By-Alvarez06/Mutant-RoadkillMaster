@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/missions_overlay.gd" id="1_mis"]
+
+[node name="MissionsOverlay" type="CanvasLayer"]
+layer = 19
+visible = false
+script = ExtResource("1_mis")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.05, 0.08, 0.72)
+
+[node name="SafeRoot" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Center" type="CenterContainer" parent="SafeRoot"]
+layout_mode = 2
+
+[node name="Panel" type="PanelContainer" parent="SafeRoot/Center"]
+custom_minimum_size = Vector2(580, 340)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="SafeRoot/Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="SafeRoot/Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "ACTIVE MISSIONS"
+horizontal_alignment = 1
+
+[node name="MissionsList" type="VBoxContainer" parent="SafeRoot/Center/Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="BtnClose" type="Button" parent="SafeRoot/Center/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(160, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Close"

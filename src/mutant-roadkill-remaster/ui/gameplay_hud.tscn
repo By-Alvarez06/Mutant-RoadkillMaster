@@ -1,0 +1,167 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/gameplay_hud.gd" id="1_ghud"]
+
+[node name="GameplayHUD" type="CanvasLayer"]
+layer = 10
+visible = false
+script = ExtResource("1_ghud")
+
+[node name="SafeRoot" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="SafeRoot"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TopRow" type="HBoxContainer" parent="SafeRoot/VBox"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="StatusPanel" type="PanelContainer" parent="SafeRoot/VBox/TopRow"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="SafeRoot/VBox/TopRow/StatusPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="SafeRoot/VBox/TopRow/StatusPanel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="HPLabel" type="Label" parent="SafeRoot/VBox/TopRow/StatusPanel/Margin/VBox"]
+layout_mode = 2
+text = "ARMOR 2 / 2"
+
+[node name="HPBar" type="ProgressBar" parent="SafeRoot/VBox/TopRow/StatusPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+max_value = 2.0
+value = 2.0
+show_percentage = false
+
+[node name="EnergyLabel" type="Label" parent="SafeRoot/VBox/TopRow/StatusPanel/Margin/VBox"]
+layout_mode = 2
+text = "ENERGY 0 / 60"
+
+[node name="EnergyBar" type="ProgressBar" parent="SafeRoot/VBox/TopRow/StatusPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+max_value = 60.0
+show_percentage = false
+
+[node name="ActiveLabel" type="Label" parent="SafeRoot/VBox/TopRow/StatusPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.9, 1, 1)
+text = "No Active Weapon"
+
+[node name="CenterInfo" type="VBoxContainer" parent="SafeRoot/VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+
+[node name="DistLabel" type="Label" parent="SafeRoot/VBox/TopRow/CenterInfo"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "0 m (0.00 mi)"
+horizontal_alignment = 1
+
+[node name="CoinsLabel" type="Label" parent="SafeRoot/VBox/TopRow/CenterInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
+theme_override_font_sizes/font_size = 18
+text = "0 SC"
+horizontal_alignment = 1
+
+[node name="SwipeLabel" type="Label" parent="SafeRoot/VBox/TopRow/CenterInfo"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.15, 1)
+theme_override_font_sizes/font_size = 24
+text = "SWIPE!"
+horizontal_alignment = 1
+
+[node name="BannerLabel" type="Label" parent="SafeRoot/VBox/TopRow/CenterInfo"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 1, 0.45, 1)
+theme_override_font_sizes/font_size = 20
+text = "POWER-UP!"
+horizontal_alignment = 1
+
+[node name="RightActions" type="VBoxContainer" parent="SafeRoot/VBox/TopRow"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BtnPause" type="Button" parent="SafeRoot/VBox/TopRow/RightActions"]
+custom_minimum_size = Vector2(110, 42)
+layout_mode = 2
+focus_mode = 0
+text = "Pause [ESC]"
+
+[node name="Spacer" type="Control" parent="SafeRoot/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BottomRow" type="HBoxContainer" parent="SafeRoot/VBox"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="BtnTouchLeft" type="Button" parent="SafeRoot/VBox/BottomRow"]
+visible = false
+custom_minimum_size = Vector2(120, 90)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 32
+text = "<"
+
+[node name="CenterBottom" type="HBoxContainer" parent="SafeRoot/VBox/BottomRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="BtnHeadstart" type="Button" parent="SafeRoot/VBox/BottomRow/CenterBottom"]
+visible = false
+custom_minimum_size = Vector2(150, 46)
+layout_mode = 2
+focus_mode = 0
+text = "Headstart (1)"
+
+[node name="BtnSuperHeadstart" type="Button" parent="SafeRoot/VBox/BottomRow/CenterBottom"]
+visible = false
+custom_minimum_size = Vector2(170, 46)
+layout_mode = 2
+focus_mode = 0
+text = "Super Headstart (1)"
+
+[node name="BtnSuperBomb" type="Button" parent="SafeRoot/VBox/BottomRow/CenterBottom"]
+custom_minimum_size = Vector2(180, 46)
+layout_mode = 2
+focus_mode = 0
+text = "Super Bomb [B] (3)"
+
+[node name="BtnTouchRight" type="Button" parent="SafeRoot/VBox/BottomRow"]
+visible = false
+custom_minimum_size = Vector2(120, 90)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 32
+text = ">"

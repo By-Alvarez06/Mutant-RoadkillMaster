@@ -23,6 +23,8 @@ InputManager="*res://core/input_manager.gd"
 PoolManager="*res://core/pool_manager.gd"
 AudioManager="*res://core/audio_manager.gd"
 HapticsManager="*res://core/haptics_manager.gd"
+SaveManager="*res://core/save_manager.gd"
+MissionManager="*res://core/mission_manager.gd"
 
 [display]
 

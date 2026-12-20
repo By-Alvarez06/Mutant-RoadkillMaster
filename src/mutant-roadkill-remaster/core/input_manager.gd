@@ -40,6 +40,7 @@ var _swipe_horiz_dominance: float = 1.4
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_ensure_input_actions()
 	_load_config()
 	if OS.has_feature("android") or OS.has_feature("ios"):
@@ -143,6 +144,30 @@ func calibrate_tilt() -> void:
 	_tilt_neutral_offset = raw_axis
 	_tilt_filtered_axis = 0.0
 	_steer_value = 0.0
+
+
+func get_tilt_sensitivity() -> float:
+	return _tilt_sensitivity
+
+
+func set_tilt_sensitivity(val: float) -> void:
+	_tilt_sensitivity = clampf(val, 0.4, 2.5)
+
+
+func get_tilt_invert() -> bool:
+	return _tilt_invert
+
+
+func set_tilt_invert(inv: bool) -> void:
+	_tilt_invert = inv
+
+
+func get_tilt_neutral_offset() -> float:
+	return _tilt_neutral_offset
+
+
+func set_tilt_neutral_offset(off: float) -> void:
+	_tilt_neutral_offset = clampf(off, -1.0, 1.0)
 
 
 ## Allows automated tests or UI triggers to inject a discrete 90-degree turn request.
@@ -252,6 +277,7 @@ func _ensure_input_actions() -> void:
 	_bind_key_action(&"debug_cycle_upgrade", [KEY_U])
 	_bind_key_action(&"debug_trigger_powerup", [KEY_G])
 	_bind_key_action(&"debug_restart", [KEY_R])
+	_bind_key_action(&"debug_toggle_hud", [KEY_F3])
 	_bind_key_action(&"pause", [KEY_ESCAPE])
 
 

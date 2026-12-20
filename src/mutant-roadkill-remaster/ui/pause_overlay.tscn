@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/pause_overlay.gd" id="1_ps"]
+
+[node name="PauseOverlay" type="CanvasLayer"]
+layer = 18
+visible = false
+script = ExtResource("1_ps")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.05, 0.07, 0.65)
+
+[node name="SafeRoot" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Center" type="CenterContainer" parent="SafeRoot"]
+layout_mode = 2
+
+[node name="Panel" type="PanelContainer" parent="SafeRoot/Center"]
+custom_minimum_size = Vector2(360, 320)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="SafeRoot/Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="SafeRoot/Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="BtnResume" type="Button" parent="SafeRoot/Center/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+text = "Resume [ESC]"
+
+[node name="BtnMissions" type="Button" parent="SafeRoot/Center/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(220, 42)
+layout_mode = 2
+text = "Missions"
+
+[node name="BtnSettings" type="Button" parent="SafeRoot/Center/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(220, 42)
+layout_mode = 2
+text = "Settings"
+
+[node name="BtnRestart" type="Button" parent="SafeRoot/Center/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(220, 42)
+layout_mode = 2
+text = "Restart Run"
+
+[node name="BtnMainMenu" type="Button" parent="SafeRoot/Center/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(220, 42)
+layout_mode = 2
+text = "Main Menu"

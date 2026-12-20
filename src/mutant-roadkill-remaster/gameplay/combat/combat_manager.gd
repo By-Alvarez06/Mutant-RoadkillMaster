@@ -17,6 +17,12 @@ var combo_count: int = 0
 var combo_timer: float = 0.0
 var max_combo: int = 0
 var best_distance_meters: float = 0.0
+var kill_coin_multiplier: int = 1
+var revives_used: int = 0
+var revive_enabled: bool = true
+var revive_prompt_active: bool = false
+var bounty_hunter_active: bool = false
+var last_run_is_new_best: bool = false
 
 var _car: CarController = null
 var _camera: CarCamera = null
@@ -31,6 +37,11 @@ var _perfect_rewards: Dictionary = {}
 var _game_over_pending: bool = false
 var _game_over_delay_timer: float = 0.0
 var _crash_reason: StringName = &""
+var _revive_countdown_sec: float = 9.0
+var _revive_max_per_run: int = 3
+var _revive_sc_costs: Array = [100, 250, 1000]
+var _revive_clear_radius: float = 60.0
+var _revive_invuln_sec: float = 2.5
 
 var _rock_phase: RockPhase = RockPhase.IDLE
 var _rock_active_side: int = 0
@@ -68,13 +79,21 @@ func initialize(car: CarController, camera: CarCamera, vfx: Node = null) -> void
 		EventBus.player_crashed.connect(_on_player_crashed)
 
 
-func reset_run() -> void:
+func reset_run(bounty_active: bool = false) -> void:
 	run_kills = 0
 	run_coins = 0
 	run_energy = 0.0
 	combo_count = 0
 	combo_timer = 0.0
 	max_combo = 0
+	revives_used = 0
+	revive_prompt_active = false
+	bounty_hunter_active = bounty_active
+	last_run_is_new_best = false
+	var doubler_mult: int = 2 if SaveManager.is_coin_doubler_owned() else 1
+	var bounty_mult: int = 3 if bounty_active else 1
+	kill_coin_multiplier = doubler_mult * bounty_mult
+	best_distance_meters = SaveManager.get_best_distance()
 	_game_over_pending = false
 	_game_over_delay_timer = 0.0
 	_crash_reason = &""
@@ -109,7 +128,12 @@ func step_combat(delta: float) -> void:
 		_game_over_delay_timer -= delta
 		if _game_over_delay_timer <= 0.0:
 			_game_over_pending = false
-			_emit_run_ended()
+			if can_offer_revive():
+				revive_prompt_active = true
+				var has_item: bool = SaveManager.get_item_count(&"revive") > 0
+				EventBus.revive_prompt_opened.emit(get_next_revive_cost(), has_item, _revive_countdown_sec)
+			else:
+				_emit_run_ended()
 
 
 func trigger_hitstop(duration_sec: float = -1.0) -> void:
@@ -193,7 +217,8 @@ func on_mutant_killed(m: Mutant, hurt_type: StringName, is_break_attack: bool) -
 	if m == null:
 		return
 	run_kills += 1
-	run_coins += m.coin_reward
+	var coin_gain: int = m.coin_reward * kill_coin_multiplier
+	run_coins += coin_gain
 	run_energy += m.energy_reward
 
 	combo_count += 1
@@ -204,7 +229,7 @@ func on_mutant_killed(m: Mutant, hurt_type: StringName, is_break_attack: bool) -
 	if is_break_attack:
 		EventBus.perfect_action_triggered.emit(&"break_attack")
 
-	EventBus.enemy_killed.emit(m.mutant_id, hurt_type, m.coin_reward, m.energy_reward)
+	EventBus.enemy_killed.emit(m.mutant_id, hurt_type, coin_gain, m.energy_reward)
 
 
 ## Temporary debug helper [K]: damages first attached mutant to validate HP bars and _R regeneration.
@@ -250,19 +275,82 @@ func _on_player_crashed(reason: StringName) -> void:
 	_game_over_delay_timer = 0.6
 
 
+func can_offer_revive() -> bool:
+	if not revive_enabled or revives_used >= _revive_max_per_run:
+		return false
+	if SaveManager.get_item_count(&"revive") > 0:
+		return true
+	return SaveManager.get_sc() >= get_next_revive_cost()
+
+
+func get_next_revive_cost() -> int:
+	if _revive_sc_costs.is_empty():
+		return 100
+	var idx: int = clampi(revives_used, 0, _revive_sc_costs.size() - 1)
+	return int(_revive_sc_costs[idx])
+
+
+func perform_revive(mut_spawner: MutantSpawner, obs_spawner: ObstacleSpawner) -> bool:
+	if _car == null or not revive_prompt_active:
+		return false
+
+	if SaveManager.get_item_count(&"revive") > 0:
+		SaveManager.consume_item(&"revive", 1)
+	else:
+		var cost: int = get_next_revive_cost()
+		if not SaveManager.spend_sc(cost):
+			return false
+
+	revive_prompt_active = false
+	revives_used += 1
+	_game_over_pending = false
+	_crash_reason = &""
+
+	var origin: Vector3 = _car.global_position
+	var rad_sq: float = _revive_clear_radius * _revive_clear_radius
+	if mut_spawner != null:
+		var list: Array[Mutant] = mut_spawner.get_active_mutants().duplicate()
+		for m: Mutant in list:
+			if m != null and not m.is_in_pool() and m.state != Mutant.MutantState.DEAD:
+				if m.attached_slot >= 0 or m.global_position.distance_squared_to(origin) <= rad_sq:
+					m.take_damage(9999.0, &"bomb", _car, self)
+	if obs_spawner != null:
+		obs_spawner.launch_obstacles_in_radius(origin, _revive_clear_radius, _car.get_forward_vector(), _car.get_right_vector())
+
+	_car.revive_car(_revive_invuln_sec)
+	if _vfx_pool != null and _vfx_pool.has_method("spawn_burst"):
+		_vfx_pool.spawn_burst(&"revive_pulse", _car.global_position + Vector3(0.0, 1.0, 0.0), 1.5, 9.0, Color(0.25, 1.0, 0.65, 0.9), 0.45)
+
+	EventBus.player_revived.emit(revives_used)
+	return true
+
+
+func decline_revive() -> void:
+	if not revive_prompt_active:
+		return
+	revive_prompt_active = false
+	_emit_run_ended()
+
+
 func _emit_run_ended() -> void:
 	var dist_m: float = _car.distance_meters if _car != null else 0.0
-	best_distance_meters = maxf(best_distance_meters, dist_m)
+	last_run_is_new_best = SaveManager.record_run_result(dist_m, run_coins, run_kills)
+	best_distance_meters = SaveManager.get_best_distance()
 	var summary: Dictionary = {
 		"reason": _crash_reason,
 		"headline": _get_death_headline(_crash_reason),
 		"distance_meters": dist_m,
 		"distance_miles": dist_m / 1609.34,
 		"best_distance_meters": best_distance_meters,
+		"is_new_best": last_run_is_new_best,
 		"kills": run_kills,
 		"max_combo": max_combo,
 		"coins": run_coins,
+		"coin_multiplier": kill_coin_multiplier,
 		"energy": run_energy,
+		"total_sc": SaveManager.get_sc(),
+		"total_stars": SaveManager.get_stars(),
+		"completed_missions": MissionManager.get_run_completed_missions(),
 	}
 	EventBus.run_ended.emit(summary)
 
@@ -427,3 +515,11 @@ func _load_config() -> void:
 	var gf: Dictionary = pw.get("game_feel", {}) as Dictionary
 	_hitstop_duration = float(gf.get("hitstop_sec", _hitstop_duration))
 	_hitstop_scale = float(gf.get("hitstop_time_scale", _hitstop_scale))
+	var rev: Dictionary = DataManager.get_economy_config().get("revive", {}) as Dictionary
+	_revive_countdown_sec = float(rev.get("countdown_sec", _revive_countdown_sec))
+	_revive_max_per_run = int(rev.get("max_per_run", _revive_max_per_run))
+	var costs: Array = rev.get("sc_costs", []) as Array
+	if not costs.is_empty():
+		_revive_sc_costs = costs
+	_revive_clear_radius = float(rev.get("clear_radius_m", _revive_clear_radius))
+	_revive_invuln_sec = float(rev.get("post_revive_invuln_sec", _revive_invuln_sec))

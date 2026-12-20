@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "active_slots": 3,
+  "missions": [
+    { "id": "m_run_dist_500", "title": "Hit the Road", "description": "Drive 500 m in a single run", "stat": "run_distance", "target": 500.0, "scope": "run", "reward_sc": 150, "reward_stars": 2 },
+    { "id": "m_run_kills_5", "title": "Bumper Cleaner", "description": "Kill 5 mutants in a single run", "stat": "run_kills", "target": 5.0, "scope": "run", "reward_sc": 180, "reward_stars": 2 },
+    { "id": "m_run_drift_2", "title": "Sharp Cornering", "description": "Perform 2 Perfect Drifts in a single run", "stat": "run_perfect_drifts", "target": 2.0, "scope": "run", "reward_sc": 220, "reward_stars": 3 },
+    { "id": "m_total_kills_15", "title": "Pest Control", "description": "Kill 15 mutants across runs", "stat": "total_kills", "target": 15.0, "scope": "cumulative", "reward_sc": 300, "reward_stars": 3 },
+    { "id": "m_run_scrape_2", "title": "Close Shave", "description": "Scrape 2 mutants against obstacles in one run", "stat": "run_scrapes", "target": 2.0, "scope": "run", "reward_sc": 260, "reward_stars": 3 },
+    { "id": "m_total_dist_3000", "title": "Highway Drifter", "description": "Drive 3,000 m in total", "stat": "total_distance", "target": 3000.0, "scope": "cumulative", "reward_sc": 350, "reward_stars": 3 },
+    { "id": "m_run_dist_1500", "title": "Desert Bound", "description": "Reach 1,500 m in a single run", "stat": "run_distance", "target": 1500.0, "scope": "run", "reward_sc": 400, "reward_stars": 3 },
+    { "id": "m_total_upgrades_1", "title": "Grease Monkey", "description": "Purchase 1 Garage upgrade", "stat": "total_upgrades_bought", "target": 1.0, "scope": "cumulative", "reward_sc": 300, "reward_stars": 3 },
+    { "id": "m_run_nearmiss_1", "title": "Nerves of Steel", "description": "Trigger 1 Bomber Near Miss in a run", "stat": "run_near_misses", "target": 1.0, "scope": "run", "reward_sc": 380, "reward_stars": 4 },
+    { "id": "m_total_bombs_2", "title": "Shockwave", "description": "Detonate 2 Super Bombs across runs", "stat": "total_super_bombs", "target": 2.0, "scope": "cumulative", "reward_sc": 450, "reward_stars": 3 },
+    { "id": "m_run_kills_20", "title": "Road Sweeper", "description": "Kill 20 mutants in a single run", "stat": "run_kills", "target": 20.0, "scope": "run", "reward_sc": 600, "reward_stars": 4 },
+    { "id": "m_total_drifts_10", "title": "Turn Master", "description": "Execute 10 Perfect Drifts in total", "stat": "total_perfect_drifts", "target": 10.0, "scope": "cumulative", "reward_sc": 550, "reward_stars": 4 },
+    { "id": "m_run_dist_3200", "title": "Two-Mile Survivor", "description": "Reach 3,200 m in a single run", "stat": "run_distance", "target": 3200.0, "scope": "run", "reward_sc": 800, "reward_stars": 4 },
+    { "id": "m_total_scrapes_10", "title": "Sidewall Brusher", "description": "Scrape 10 mutants off obstacles in total", "stat": "total_scrapes", "target": 10.0, "scope": "cumulative", "reward_sc": 650, "reward_stars": 4 },
+    { "id": "m_total_kills_75", "title": "Wasteland Hunter", "description": "Eliminate 75 mutants across runs", "stat": "total_kills", "target": 75.0, "scope": "cumulative", "reward_sc": 950, "reward_stars": 4 },
+    { "id": "m_run_break_1", "title": "Claw Breaker", "description": "Interrupt 1 Claw attack windup (Break Attack)", "stat": "run_break_attacks", "target": 1.0, "scope": "run", "reward_sc": 750, "reward_stars": 4 },
+    { "id": "m_total_dist_12000", "title": "Long Haul", "description": "Travel 12,000 m across all runs", "stat": "total_distance", "target": 12000.0, "scope": "cumulative", "reward_sc": 1100, "reward_stars": 5 },
+    { "id": "m_total_vehicles_2", "title": "Collector", "description": "Own 2 different vehicles", "stat": "total_vehicles_owned", "target": 2.0, "scope": "cumulative", "reward_sc": 900, "reward_stars": 5 },
+    { "id": "m_run_dist_5500", "title": "Claw Valley", "description": "Survive to 5,500 m in one run", "stat": "run_distance", "target": 5500.0, "scope": "run", "reward_sc": 1500, "reward_stars": 5 },
+    { "id": "m_run_kills_45", "title": "Unstoppable", "description": "Kill 45 mutants in a single run", "stat": "run_kills", "target": 45.0, "scope": "run", "reward_sc": 1600, "reward_stars": 5 },
+    { "id": "m_total_upgrades_5", "title": "Armed to the Teeth", "description": "Purchase 5 Garage upgrades in total", "stat": "total_upgrades_bought", "target": 5.0, "scope": "cumulative", "reward_sc": 1800, "reward_stars": 5 },
+    { "id": "m_run_dist_9000", "title": "Bomb Alley Veteran", "description": "Reach 9,000 m in a single run", "stat": "run_distance", "target": 9000.0, "scope": "run", "reward_sc": 2600, "reward_stars": 6 },
+    { "id": "m_total_kills_200", "title": "Mutant Extinction", "description": "Kill 200 mutants across all runs", "stat": "total_kills", "target": 200.0, "scope": "cumulative", "reward_sc": 3000, "reward_stars": 6 },
+    { "id": "m_total_dist_30000", "title": "Roadkill Legend", "description": "Drive 30,000 m across all runs", "stat": "total_distance", "target": 30000.0, "scope": "cumulative", "reward_sc": 4000, "reward_stars": 6 }
+  ]
+}

@@ -8,11 +8,18 @@
 [ext_resource type="Script" path="res://gameplay/obstacles/obstacle_spawner.gd" id="6_obs_sp"]
 [ext_resource type="Script" path="res://gameplay/mutants/mutant_spawner.gd" id="7_mut_sp"]
 [ext_resource type="Script" path="res://gameplay/combat/combat_manager.gd" id="8_combat"]
-[ext_resource type="PackedScene" path="res://ui/game_over_overlay.tscn" id="9_go"]
+[ext_resource type="PackedScene" path="res://ui/result_overlay.tscn" id="9_res"]
 [ext_resource type="Script" path="res://gameplay/powerups/collectible_spawner.gd" id="10_col"]
 [ext_resource type="Script" path="res://gameplay/vfx/vfx_pool.gd" id="11_vfx"]
 [ext_resource type="Script" path="res://gameplay/weapons/weapon_system.gd" id="12_wpn"]
 [ext_resource type="Script" path="res://gameplay/powerups/powerup_manager.gd" id="13_pw"]
+[ext_resource type="PackedScene" path="res://ui/gameplay_hud.tscn" id="14_ghud"]
+[ext_resource type="PackedScene" path="res://ui/main_menu.tscn" id="15_mm"]
+[ext_resource type="PackedScene" path="res://ui/garage_menu.tscn" id="16_gar"]
+[ext_resource type="PackedScene" path="res://ui/missions_overlay.tscn" id="17_mis"]
+[ext_resource type="PackedScene" path="res://ui/settings_menu.tscn" id="18_set"]
+[ext_resource type="PackedScene" path="res://ui/pause_overlay.tscn" id="19_ps"]
+[ext_resource type="PackedScene" path="res://ui/revive_overlay.tscn" id="20_rev"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_Main"]
 sky_top_color = Color(0.45, 0.52, 0.64, 1)
@@ -79,4 +86,18 @@ script = ExtResource("4_cam")
 
 [node name="DebugHUD" parent="." instance=ExtResource("5_hud")]
 
-[node name="GameOverOverlay" parent="." instance=ExtResource("9_go")]
+[node name="GameplayHUD" parent="." instance=ExtResource("14_ghud")]
+
+[node name="MainMenu" parent="." instance=ExtResource("15_mm")]
+
+[node name="GarageMenu" parent="." instance=ExtResource("16_gar")]
+
+[node name="MissionsOverlay" parent="." instance=ExtResource("17_mis")]
+
+[node name="SettingsMenu" parent="." instance=ExtResource("18_set")]
+
+[node name="PauseOverlay" parent="." instance=ExtResource("19_ps")]
+
+[node name="ReviveOverlay" parent="." instance=ExtResource("20_rev")]
+
+[node name="ResultOverlay" parent="." instance=ExtResource("9_res")]

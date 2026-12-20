@@ -295,6 +295,7 @@ func _run_all_checks() -> void:
 
 	# CA-09: Verify GameOverOverlay triggers after 0.6s dramatic pause
 	main.restart_run()
+	combat_mgr.revive_enabled = false
 	_run_ended_summary.clear()
 	car.apply_damage(99, &"ByObstacle", true)
 	for _s: int in range(60):

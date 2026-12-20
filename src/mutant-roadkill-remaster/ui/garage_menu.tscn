@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/garage_menu.gd" id="1_gar"]
+
+[node name="GarageMenu" type="CanvasLayer"]
+layer = 14
+visible = false
+script = ExtResource("1_gar")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.06, 0.08, 0.82)
+
+[node name="SafeRoot" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="SafeRoot"]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="SafeRoot/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="SafeRoot/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="SafeRoot/Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="SafeRoot/Panel/Margin/VBox/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "GARAGE"
+
+[node name="BalanceLabel" type="Label" parent="SafeRoot/Panel/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
+theme_override_font_sizes/font_size = 18
+text = "0 SC  |  0 Stars"
+horizontal_alignment = 1
+
+[node name="BtnBack" type="Button" parent="SafeRoot/Panel/Margin/VBox/Header"]
+custom_minimum_size = Vector2(120, 40)
+layout_mode = 2
+text = "Back"
+
+[node name="TabBar" type="HBoxContainer" parent="SafeRoot/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="BtnVehicles" type="Button" parent="SafeRoot/Panel/Margin/VBox/TabBar"]
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+text = "Vehicles (8)"
+
+[node name="BtnUpgrades" type="Button" parent="SafeRoot/Panel/Margin/VBox/TabBar"]
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+text = "Upgrades (6)"
+
+[node name="BtnItems" type="Button" parent="SafeRoot/Panel/Margin/VBox/TabBar"]
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+text = "Items (6)"
+
+[node name="Scroll" type="ScrollContainer" parent="SafeRoot/Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ListContainer" type="VBoxContainer" parent="SafeRoot/Panel/Margin/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8

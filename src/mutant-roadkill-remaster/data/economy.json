@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "starter_profile": {
+    "sc": 0,
+    "stars": 0,
+    "equipped_vehicle_id": "car01",
+    "unlocked_vehicles": ["car01"],
+    "items": {
+      "super_bomb": 3,
+      "headstart": 0,
+      "super_headstart": 0,
+      "revive": 0,
+      "bounty_hunter": 0
+    },
+    "coin_doubler_owned": false
+  },
+  "vehicles": [
+    { "id": "car01", "req_stars": 0, "cost_sc": 0, "sort_order": 0 },
+    { "id": "car02", "req_stars": 5, "cost_sc": 2000, "sort_order": 1 },
+    { "id": "Pickup", "req_stars": 12, "cost_sc": 6500, "sort_order": 2 },
+    { "id": "jeep", "req_stars": 20, "cost_sc": 14000, "sort_order": 3 },
+    { "id": "car03", "req_stars": 30, "cost_sc": 30000, "sort_order": 4 },
+    { "id": "SUV_black", "req_stars": 42, "cost_sc": 55000, "sort_order": 5 },
+    { "id": "car_camaro", "req_stars": 50, "cost_sc": 90000, "sort_order": 6 },
+    { "id": "car_prime", "req_stars": 65, "cost_sc": 130000, "sort_order": 7 }
+  ],
+  "upgrade_trees": [
+    {
+      "id": "in_car_weapon",
+      "display_name": "Driver Weapon",
+      "description": "Auto-shoots mutants clinging to the vehicle.",
+      "level_costs_sc": [400, 1000, 3500, 9000, 18000]
+    },
+    {
+      "id": "on_car_weapon",
+      "display_name": "Roof Turret",
+      "description": "Auto-targets mutants ahead on the road.",
+      "level_costs_sc": [400, 1000, 3500, 9000, 18000]
+    },
+    {
+      "id": "nitro_box",
+      "display_name": "Nitro Boost",
+      "description": "Invulnerable top-speed surge that smashes obstacles.",
+      "level_costs_sc": [300, 800, 3000, 8000, 16000]
+    },
+    {
+      "id": "shock",
+      "display_name": "Shock Field",
+      "description": "Electric pulses fry attached and nearby mutants.",
+      "level_costs_sc": [300, 800, 3000, 8000, 16000]
+    },
+    {
+      "id": "money_bag",
+      "display_name": "Coin Bag",
+      "description": "Increases instant SC bonus when picked up.",
+      "level_costs_sc": [800, 2000, 4500, 8500, 15000]
+    },
+    {
+      "id": "repair_kit",
+      "display_name": "Repair Kit",
+      "description": "Triggers automatic armor repairs more frequently.",
+      "level_costs_sc": [800, 2000, 4500, 8500, 15000]
+    }
+  ],
+  "items": [
+    {
+      "id": "super_bomb",
+      "display_name": "Super Bomb x5",
+      "description": "Clears all mutants & obstacles within 100m on activation [B].",
+      "cost_sc": 1200,
+      "pack_qty": 5,
+      "permanent": false
+    },
+    {
+      "id": "headstart",
+      "display_name": "Headstart (1.5 mi)",
+      "description": "Launches 2,414 m forward at high invulnerable speed.",
+      "cost_sc": 1000,
+      "pack_qty": 1,
+      "distance_m": 2414.0,
+      "speed_mps": 260.0,
+      "permanent": false
+    },
+    {
+      "id": "super_headstart",
+      "display_name": "Super Headstart (3.0 mi)",
+      "description": "Launches 4,828 m forward at blazing invulnerable speed.",
+      "cost_sc": 2500,
+      "pack_qty": 1,
+      "distance_m": 4828.0,
+      "speed_mps": 280.0,
+      "permanent": false
+    },
+    {
+      "id": "revive",
+      "display_name": "Revive Pack x3",
+      "description": "Saves one free Revive without spending SC during countdown.",
+      "cost_sc": 2200,
+      "pack_qty": 3,
+      "permanent": false
+    },
+    {
+      "id": "bounty_hunter",
+      "display_name": "Bounty Hunter (3x SC)",
+      "description": "Triples SC earned from mutant kills for your next run.",
+      "cost_sc": 1500,
+      "pack_qty": 1,
+      "multiplier": 3,
+      "permanent": false
+    },
+    {
+      "id": "coin_doubler",
+      "display_name": "Coin Doubler (2x SC)",
+      "description": "Permanently doubles SC earned from every mutant kill.",
+      "cost_sc": 100000,
+      "pack_qty": 1,
+      "multiplier": 2,
+      "permanent": true
+    }
+  ],
+  "revive": {
+    "countdown_sec": 9.0,
+    "max_per_run": 3,
+    "sc_costs": [100, 250, 1000],
+    "clear_radius_m": 60.0,
+    "post_revive_invuln_sec": 2.5
+  }
+}
