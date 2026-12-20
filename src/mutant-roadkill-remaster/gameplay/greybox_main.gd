@@ -22,6 +22,9 @@ var _garage_return_state: GameState = GameState.MENU
 var _pending_bounty_hunter: bool = false
 
 @onready var world_env: WorldEnvironment = $WorldEnvironment
+@onready var sun_light: DirectionalLight3D = $DirectionalLight3D
+@onready var env_controller: EnvironmentController = $EnvironmentController
+@onready var world_root: Node3D = $WorldRoot
 @onready var track_generator: TrackGenerator = $WorldRoot/TrackGenerator
 @onready var obstacle_spawner: ObstacleSpawner = $WorldRoot/ObstacleSpawner
 @onready var mutant_spawner: MutantSpawner = $WorldRoot/MutantSpawner
@@ -60,9 +63,13 @@ func _ready() -> void:
 	collectible_spawner.initialize(car, obstacle_spawner)
 	combat_manager.initialize(car, car_camera, vfx_pool)
 	powerup_manager.initialize(car, car_camera, combat_manager, obstacle_spawner, mutant_spawner, weapon_system, vfx_pool)
+	car.set_vfx_pool(vfx_pool)
 
+	env_controller.initialize(world_env, sun_light)
 	SaveManager.apply_settings_to_systems()
+	GraphicsQualityManager.register_scene_targets(sun_light, env_controller, world_root)
 	MissionManager.reload_from_save()
+	EventBus.debug_overlay_changed.emit(debug_hud.visible)
 
 	EventBus.player_crashed.connect(_on_player_crashed)
 	EventBus.revive_prompt_opened.connect(_on_revive_prompt_opened)
@@ -170,6 +177,7 @@ func _physics_process(delta: float) -> void:
 	powerup_manager.step_powerups(eff_delta)
 	vfx_pool.step_vfx(delta)
 	combat_manager.step_combat(eff_delta)
+	AudioManager.update_engine(car.current_speed, car.is_nitro_active or car.is_headstart_active, not car.is_crashed)
 	_check_floating_origin()
 
 
@@ -178,6 +186,8 @@ func enter_menu() -> void:
 		get_tree().paused = false
 	game_state = GameState.MENU
 	_pending_bounty_hunter = false
+	AudioManager.update_engine(0.0, false, false)
+	AudioManager.set_music_intensity(false)
 	_sync_vehicle_idx_to(SaveManager.get_equipped_vehicle_id())
 	_reset_world_nodes(false, false)
 	car.set_physics_process(false)
@@ -212,6 +222,7 @@ func start_play(use_bounty_hunter: bool = false) -> void:
 
 	_sync_vehicle_idx_to(SaveManager.get_equipped_vehicle_id())
 	restart_run()
+	AudioManager.set_music_intensity(true)
 
 
 func set_paused(paused: bool) -> void:
@@ -219,11 +230,14 @@ func set_paused(paused: bool) -> void:
 		game_state = GameState.PAUSED
 		if get_tree() != null:
 			get_tree().paused = true
+		AudioManager.update_engine(0.0, false, false)
+		AudioManager.set_music_intensity(false)
 		pause_overlay.visible = true
 	elif not paused and game_state == GameState.PAUSED:
 		game_state = GameState.PLAYING
 		if get_tree() != null:
 			get_tree().paused = false
+		AudioManager.set_music_intensity(true)
 		pause_overlay.visible = false
 		missions_overlay.visible = false
 		settings_menu.visible = false
@@ -248,6 +262,7 @@ func toggle_debug_hud() -> void:
 	var new_val: bool = not debug_hud.visible
 	debug_hud.visible = new_val
 	SaveManager.set_setting("debug_overlay_enabled", new_val)
+	EventBus.debug_overlay_changed.emit(new_val)
 	if settings_menu.visible:
 		settings_menu.refresh_from_save()
 
@@ -376,10 +391,13 @@ func _on_revive_declined() -> void:
 func _on_run_ended(_summary: Dictionary) -> void:
 	if game_state == GameState.PLAYING or game_state == GameState.REVIVE:
 		game_state = GameState.RESULTS
+	AudioManager.update_engine(0.0, false, false)
+	AudioManager.set_music_intensity(false)
 
 
 func _on_player_crashed(_reason: StringName) -> void:
 	car_camera.add_trauma(0.9)
+	AudioManager.update_engine(0.0, false, false)
 
 
 func _apply_fog_from_config() -> void:

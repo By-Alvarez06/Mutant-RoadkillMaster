@@ -2,16 +2,18 @@
 
 [ext_resource type="Script" path="res://gameplay/track/track_chunk.gd" id="1_chunk"]
 [ext_resource type="Script" path="res://gameplay/track/corner_trigger.gd" id="2_trig"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_Road"]
-albedo_color = Color(0.24, 0.25, 0.29, 1)
+[ext_resource type="Material" path="res://assets/materials/mat_road_city.tres" id="3_roadz"]
+[ext_resource type="Material" path="res://assets/materials/mat_road_city_x.tres" id="4_roadx"]
+[ext_resource type="Material" path="res://assets/materials/mat_hazard_orange.tres" id="5_haz"]
+[ext_resource type="Material" path="res://assets/materials/mat_chevron_glow.tres" id="6_chev"]
+[ext_resource type="Material" path="res://assets/materials/mat_building_low.tres" id="7_bld"]
 
 [sub_resource type="BoxMesh" id="Mesh_Entry"]
-material = SubResource("Mat_Road")
+material = ExtResource("3_roadz")
 size = Vector3(24, 0.5, 38)
 
 [sub_resource type="BoxMesh" id="Mesh_Cross"]
-material = SubResource("Mat_Road")
+material = ExtResource("4_roadx")
 size = Vector3(100, 0.5, 24)
 
 [sub_resource type="BoxShape3D" id="Shape_Entry"]
@@ -20,15 +22,20 @@ size = Vector3(24, 0.5, 38)
 [sub_resource type="BoxShape3D" id="Shape_Cross"]
 size = Vector3(100, 0.5, 24)
 
-[sub_resource type="StandardMaterial3D" id="Mat_Barrier"]
-albedo_color = Color(0.95, 0.35, 0.1, 1)
-
 [sub_resource type="BoxMesh" id="Mesh_FrontBarrier"]
-material = SubResource("Mat_Barrier")
+material = ExtResource("5_haz")
 size = Vector3(100, 4, 1)
 
 [sub_resource type="BoxShape3D" id="Shape_FrontBarrier"]
 size = Vector3(100, 4, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_ChevronBar"]
+material = ExtResource("6_chev")
+size = Vector3(2.4, 0.6, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_CornerBld"]
+material = ExtResource("7_bld")
+size = Vector3(14, 14, 16)
 
 [sub_resource type="BoxShape3D" id="Shape_Trigger"]
 size = Vector3(24, 6, 50)
@@ -48,6 +55,7 @@ collision_mask = 0
 
 [node name="MeshEntry" type="MeshInstance3D" parent="RoadBody"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -19)
+cast_shadow = 0
 mesh = SubResource("Mesh_Entry")
 
 [node name="ColEntry" type="CollisionShape3D" parent="RoadBody"]
@@ -56,6 +64,7 @@ shape = SubResource("Shape_Entry")
 
 [node name="MeshCross" type="MeshInstance3D" parent="RoadBody"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -50)
+cast_shadow = 0
 mesh = SubResource("Mesh_Cross")
 
 [node name="ColCross" type="CollisionShape3D" parent="RoadBody"]
@@ -68,11 +77,44 @@ collision_mask = 0
 
 [node name="FrontMesh" type="MeshInstance3D" parent="DeadEndBarrier"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -62.5)
+cast_shadow = 0
 mesh = SubResource("Mesh_FrontBarrier")
 
 [node name="FrontCol" type="CollisionShape3D" parent="DeadEndBarrier"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -62.5)
 shape = SubResource("Shape_FrontBarrier")
+
+[node name="ChevLTop" type="MeshInstance3D" parent="." groups=["decor_prop"]]
+transform = Transform3D(0.766044, -0.642788, 0, 0.642788, 0.766044, 0, 0, 0, 1, -4.5, 2.75, -61.85)
+cast_shadow = 0
+mesh = SubResource("Mesh_ChevronBar")
+
+[node name="ChevLBot" type="MeshInstance3D" parent="." groups=["decor_prop"]]
+transform = Transform3D(0.766044, 0.642788, 0, -0.642788, 0.766044, 0, 0, 0, 1, -4.5, 1.35, -61.85)
+cast_shadow = 0
+mesh = SubResource("Mesh_ChevronBar")
+
+[node name="ChevRTop" type="MeshInstance3D" parent="." groups=["decor_prop"]]
+transform = Transform3D(0.766044, 0.642788, 0, -0.642788, 0.766044, 0, 0, 0, 1, 4.5, 2.75, -61.85)
+cast_shadow = 0
+mesh = SubResource("Mesh_ChevronBar")
+
+[node name="ChevRBot" type="MeshInstance3D" parent="." groups=["decor_prop"]]
+transform = Transform3D(0.766044, -0.642788, 0, 0.642788, 0.766044, 0, 0, 0, 1, 4.5, 1.35, -61.85)
+cast_shadow = 0
+mesh = SubResource("Mesh_ChevronBar")
+
+[node name="CornerBldL" type="MeshInstance3D" parent="." groups=["decor_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 7, -26)
+cast_shadow = 0
+visibility_range_end = 220.0
+mesh = SubResource("Mesh_CornerBld")
+
+[node name="CornerBldR" type="MeshInstance3D" parent="." groups=["decor_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 7, -26)
+cast_shadow = 0
+visibility_range_end = 220.0
+mesh = SubResource("Mesh_CornerBld")
 
 [node name="CornerTrigger" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -25)

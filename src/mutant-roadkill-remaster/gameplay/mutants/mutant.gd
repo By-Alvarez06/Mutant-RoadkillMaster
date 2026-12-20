@@ -55,8 +55,9 @@ var _fly_vel: Vector3 = Vector3.ZERO
 var _fly_ang_vel: Vector3 = Vector3.ZERO
 var _fly_timer: float = 0.0
 var _pulse_timer: float = 0.0
+var _anim_time: float = 0.0
 var _base_color: Color = Color(0.25, 0.75, 0.30, 1.0)
-var _body_mat: StandardMaterial3D = null
+var _shared_base_mat: StandardMaterial3D = null
 
 # Shared tuning from mutants.json
 var _bomber_near_miss_radius: float = 4.5
@@ -71,6 +72,10 @@ var _drag_multipliers: Array = [1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 9.0]
 
 @onready var visual_pivot: Node3D = $VisualPivot
 @onready var body_mesh: MeshInstance3D = $VisualPivot/BodyMesh
+@onready var arm_l: MeshInstance3D = $VisualPivot/ArmL
+@onready var arm_r: MeshInstance3D = $VisualPivot/ArmR
+@onready var leg_l: MeshInstance3D = $VisualPivot/LegL
+@onready var leg_r: MeshInstance3D = $VisualPivot/LegR
 @onready var claw_arms: Node3D = $VisualPivot/ClawArms
 @onready var bomb_pack: MeshInstance3D = $VisualPivot/BombPack
 @onready var regen_halo: MeshInstance3D = $VisualPivot/RegenHalo
@@ -80,9 +85,8 @@ var _drag_multipliers: Array = [1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 9.0]
 
 
 func _ready() -> void:
-	_body_mat = StandardMaterial3D.new()
-	if body_mesh != null:
-		body_mesh.material_override = _body_mat
+	if not EventBus.debug_overlay_changed.is_connected(_on_debug_overlay_changed):
+		EventBus.debug_overlay_changed.connect(_on_debug_overlay_changed)
 
 
 func on_pool_acquire() -> void:
@@ -100,8 +104,10 @@ func on_pool_acquire() -> void:
 	_fly_vel = Vector3.ZERO
 	_fly_timer = 0.0
 	_pulse_timer = 0.0
+	_anim_time = 0.0
 	if visual_pivot != null:
 		visual_pivot.rotation = Vector3.ZERO
+	_reset_limb_poses()
 	if body_mesh != null:
 		body_mesh.scale = Vector3.ONE
 	if claw_arms != null:
@@ -179,16 +185,12 @@ func configure(data: Dictionary, world_pos: Vector3, h_idx: int, settings: Dicti
 	var col_arr: Array = data.get("greybox_color", [0.3, 0.75, 0.3, 1.0]) as Array
 	if col_arr.size() >= 4:
 		_base_color = Color(float(col_arr[0]), float(col_arr[1]), float(col_arr[2]), float(col_arr[3]))
-	if _body_mat != null:
-		_body_mat.albedo_color = _base_color
-		if mutant_id == &"LuckyMutant":
-			_body_mat.emission_enabled = true
-			_body_mat.emission = Color(1.0, 0.85, 0.1, 1.0)
-			_body_mat.emission_energy_multiplier = 0.7
-		else:
-			_body_mat.emission_enabled = false
+	_shared_base_mat = MaterialLibrary.get_mutant_material(mutant_id, _base_color)
+	if body_mesh != null and _shared_base_mat != null:
+		body_mesh.material_override = _shared_base_mat
 
 	_pulse_timer = 0.0
+	_anim_time = randf_range(0.0, TAU)
 	if body_mesh != null:
 		if archetype == &"claw":
 			body_mesh.scale = Vector3(1.32, 1.05, 1.25)
@@ -204,9 +206,9 @@ func configure(data: Dictionary, world_pos: Vector3, h_idx: int, settings: Dicti
 	if regen_halo != null:
 		regen_halo.visible = regen_enabled
 	if type_tag != null:
-		type_tag.visible = true
 		type_tag.text = _build_type_tag()
 		type_tag.modulate = _base_color.lightened(0.25)
+		type_tag.visible = bool(SaveManager.get_setting("debug_overlay_enabled", false))
 
 	if visual_pivot != null:
 		visual_pivot.scale = Vector3.ONE * scale_factor
@@ -226,8 +228,8 @@ func take_damage(amount: float, hurt_type: StringName, car: CarController, comba
 	current_hp = maxf(0.0, current_hp - amount)
 	_time_since_hit = 0.0
 	_hit_flash_timer = 0.15
-	if _body_mat != null:
-		_body_mat.albedo_color = Color(1.0, 1.0, 1.0, 1.0)
+	if body_mesh != null:
+		body_mesh.material_override = MaterialLibrary.get_flash_material()
 	_refresh_hp_bar()
 
 	if current_hp <= 0.0:
@@ -273,8 +275,10 @@ func step_mutant(delta: float, car: CarController, combat_mgr: Node) -> bool:
 
 	if _hit_flash_timer > 0.0:
 		_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
-		if _hit_flash_timer <= 0.0 and _body_mat != null and state != MutantState.ATTACK_WINDUP:
-			_body_mat.albedo_color = _base_color
+		if _hit_flash_timer <= 0.0 and body_mesh != null and state != MutantState.ATTACK_WINDUP:
+			body_mesh.material_override = _shared_base_mat
+
+	_step_limb_animation(delta)
 
 	if regen_enabled and current_hp < max_hp and (state == MutantState.HANG or state == MutantState.ATTACK_WINDUP or state == MutantState.ALERT or state == MutantState.PATROL):
 		_time_since_hit += delta
@@ -444,14 +448,14 @@ func _step_windup(delta: float, car: CarController) -> void:
 	if car.visual_root != null:
 		global_rotation = car.visual_root.global_rotation
 
-	if _body_mat != null:
+	if body_mesh != null:
 		var blink: bool = int(_windup_timer * 16.0) % 2 == 0
-		_body_mat.albedo_color = Color(1.0, 0.15, 0.15, 1.0) if blink else Color(1.0, 0.85, 0.15, 1.0)
+		body_mesh.material_override = MaterialLibrary.get_windup_material(blink)
 
 	_windup_timer -= delta
 	if _windup_timer <= 0.0:
-		if _body_mat != null:
-			_body_mat.albedo_color = _base_color
+		if body_mesh != null:
+			body_mesh.material_override = _shared_base_mat
 		if not car.is_crashed:
 			car.apply_damage(maxi(1, int(damage)), &"ByClaw")
 		state = MutantState.HANG
@@ -504,3 +508,47 @@ func _refresh_hp_bar() -> void:
 		var ratio: float = clampf(current_hp / maxf(1.0, max_hp), 0.0, 1.0)
 		hp_bar_fill.scale = Vector3(ratio, 1.0, 1.0)
 		hp_bar_fill.position.x = -0.5 * (1.0 - ratio)
+
+
+func _on_debug_overlay_changed(enabled: bool) -> void:
+	if type_tag != null:
+		type_tag.visible = enabled and state != MutantState.DEAD and state != MutantState.THROWN_OUT
+
+
+func _reset_limb_poses() -> void:
+	if arm_l != null:
+		arm_l.rotation = Vector3.ZERO
+	if arm_r != null:
+		arm_r.rotation = Vector3.ZERO
+	if leg_l != null:
+		leg_l.rotation = Vector3.ZERO
+	if leg_r != null:
+		leg_r.rotation = Vector3.ZERO
+
+
+func _step_limb_animation(delta: float) -> void:
+	if state == MutantState.PATROL or state == MutantState.ALERT:
+		var spd: float = 14.0 if state == MutantState.ALERT else 7.5
+		_anim_time = wrapf(_anim_time + delta * spd, -TAU, TAU)
+		var swing: float = sin(_anim_time) * 0.55
+		if leg_l != null:
+			leg_l.rotation.x = swing
+		if leg_r != null:
+			leg_r.rotation.x = -swing
+		if arm_l != null:
+			arm_l.rotation.x = -swing * 0.85
+		if arm_r != null:
+			arm_r.rotation.x = swing * 0.85
+	elif state == MutantState.HANG or state == MutantState.ATTACK_WINDUP:
+		_anim_time = wrapf(_anim_time + delta * 12.0, -TAU, TAU)
+		var clutch: float = -1.1 + sin(_anim_time) * 0.25
+		if arm_l != null:
+			arm_l.rotation.x = clutch
+		if arm_r != null:
+			arm_r.rotation.x = -1.1 - sin(_anim_time) * 0.25
+		if leg_l != null:
+			leg_l.rotation.x = 0.35
+		if leg_r != null:
+			leg_r.rotation.x = -0.25
+	if regen_halo != null and regen_halo.visible:
+		regen_halo.rotation.y = wrapf(regen_halo.rotation.y + delta * 3.0, -TAU, TAU)

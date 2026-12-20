@@ -29,6 +29,7 @@ func initialize() -> void:
 	_rng.randomize()
 
 	var cfg: Dictionary = DataManager.get_mutants_config()
+	MaterialLibrary.precache_all(cfg.get("mutants", []) as Array)
 	_settings = cfg.get("settings", {}) as Dictionary
 	_drag_levels = cfg.get("drag_attack_levels", {}) as Dictionary
 	_start_ground = cfg.get("start_ground_mutants", []) as Array

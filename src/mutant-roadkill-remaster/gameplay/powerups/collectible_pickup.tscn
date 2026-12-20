@@ -3,7 +3,13 @@
 [ext_resource type="Script" path="res://gameplay/powerups/collectible_pickup.gd" id="1_pick"]
 
 [sub_resource type="BoxMesh" id="Mesh_PickupCrate"]
-size = Vector3(1.5, 1.5, 1.5)
+size = Vector3(1.35, 1.35, 1.35)
+
+[sub_resource type="TorusMesh" id="Mesh_BeaconRing"]
+inner_radius = 0.92
+outer_radius = 1.15
+rings = 14
+ring_segments = 6
 
 [sub_resource type="BoxShape3D" id="Shape_PickupArea"]
 size = Vector3(2.0, 2.0, 2.0)
@@ -16,7 +22,13 @@ pool_id = &"collectible_pickup"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 
 [node name="CrateMesh" type="MeshInstance3D" parent="VisualPivot"]
+cast_shadow = 0
 mesh = SubResource("Mesh_PickupCrate")
+
+[node name="BeaconRing" type="MeshInstance3D" parent="VisualPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.82, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_BeaconRing")
 
 [node name="KindLabel" type="Label3D" parent="VisualPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)

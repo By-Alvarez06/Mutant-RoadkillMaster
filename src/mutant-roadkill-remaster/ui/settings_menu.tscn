@@ -26,19 +26,19 @@ grow_vertical = 2
 layout_mode = 2
 
 [node name="Panel" type="PanelContainer" parent="SafeRoot/Center"]
-custom_minimum_size = Vector2(490, 390)
+custom_minimum_size = Vector2(540, 500)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="SafeRoot/Center/Panel"]
 layout_mode = 2
 theme_override_constants/margin_left = 22
-theme_override_constants/margin_top = 18
+theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 22
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_bottom = 16
 
 [node name="VBox" type="VBoxContainer" parent="SafeRoot/Center/Panel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="TitleLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox"]
 layout_mode = 2
@@ -55,14 +55,26 @@ size_flags_horizontal = 3
 text = "Control Mode:"
 
 [node name="ModeOption" type="OptionButton" parent="SafeRoot/Center/Panel/Margin/VBox/ModeRow"]
-custom_minimum_size = Vector2(220, 36)
+custom_minimum_size = Vector2(230, 36)
+layout_mode = 2
+
+[node name="QualityRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="QualityLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox/QualityRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Graphics Quality:"
+
+[node name="QualityOption" type="OptionButton" parent="SafeRoot/Center/Panel/Margin/VBox/QualityRow"]
+custom_minimum_size = Vector2(230, 36)
 layout_mode = 2
 
 [node name="SensRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/VBox"]
 layout_mode = 2
 
 [node name="SensLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox/SensRow"]
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(145, 0)
 layout_mode = 2
 text = "Tilt Sensitivity:"
 
@@ -93,9 +105,9 @@ text = "Calibrate Neutral Tilt"
 layout_mode = 2
 
 [node name="VolLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox/VolRow"]
-custom_minimum_size = Vector2(140, 0)
+custom_minimum_size = Vector2(145, 0)
 layout_mode = 2
-text = "SFX Volume:"
+text = "SFX & Engine Vol:"
 
 [node name="VolSlider" type="HSlider" parent="SafeRoot/Center/Panel/Margin/VBox/VolRow"]
 layout_mode = 2
@@ -110,9 +122,38 @@ layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 
-[node name="MuteCheck" type="CheckBox" parent="SafeRoot/Center/Panel/Margin/VBox"]
+[node name="MusicRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/VBox"]
 layout_mode = 2
-text = "Mute Audio"
+
+[node name="MusicLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox/MusicRow"]
+custom_minimum_size = Vector2(145, 0)
+layout_mode = 2
+text = "Music Volume:"
+
+[node name="MusicSlider" type="HSlider" parent="SafeRoot/Center/Panel/Margin/VBox/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.65
+
+[node name="MusicValue" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox/MusicRow"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "65%"
+horizontal_alignment = 2
+
+[node name="AudioChecksRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MuteCheck" type="CheckBox" parent="SafeRoot/Center/Panel/Margin/VBox/AudioChecksRow"]
+layout_mode = 2
+text = "Mute All Audio"
+
+[node name="MusicMuteCheck" type="CheckBox" parent="SafeRoot/Center/Panel/Margin/VBox/AudioChecksRow"]
+layout_mode = 2
+text = "Mute Music"
 
 [node name="HapticsCheck" type="CheckBox" parent="SafeRoot/Center/Panel/Margin/VBox"]
 layout_mode = 2
@@ -121,10 +162,10 @@ text = "Vibration / Haptics (Mobile)"
 
 [node name="DebugCheck" type="CheckBox" parent="SafeRoot/Center/Panel/Margin/VBox"]
 layout_mode = 2
-text = "Show Debug Overlay [F3]"
+text = "Show Debug Overlay & Mutant Tags [F3]"
 
 [node name="BtnClose" type="Button" parent="SafeRoot/Center/Panel/Margin/VBox"]
-custom_minimum_size = Vector2(160, 42)
+custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Close"

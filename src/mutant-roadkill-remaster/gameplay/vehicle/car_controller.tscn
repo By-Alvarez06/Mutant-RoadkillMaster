@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://gameplay/vehicle/car_controller.gd" id="1_car"]
+[ext_resource type="Script" path="res://gameplay/vehicle/car_visual_builder.gd" id="2_vb"]
 
 [sub_resource type="BoxShape3D" id="Shape_Car"]
 size = Vector3(2.4, 1.65, 5.15)
@@ -98,3 +99,6 @@ mesh = SubResource("Mesh_TurretBase")
 [node name="TurretBarrel" type="MeshInstance3D" parent="VisualRoot/TurretMount"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.62)
 mesh = SubResource("Mesh_TurretBarrel")
+
+[node name="VisualDetails" type="Node3D" parent="VisualRoot"]
+script = ExtResource("2_vb")

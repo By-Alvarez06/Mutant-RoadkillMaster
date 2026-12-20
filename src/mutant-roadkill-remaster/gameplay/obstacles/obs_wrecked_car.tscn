@@ -1,20 +1,32 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://gameplay/obstacles/obstacle.gd" id="1_obs"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_RustBody"]
-albedo_color = Color(0.42, 0.24, 0.18, 1)
+[ext_resource type="Material" path="res://assets/materials/mat_rust_car.tres" id="2_rust"]
+[ext_resource type="Material" path="res://assets/materials/mat_glass_dark.tres" id="3_glass"]
+[ext_resource type="Material" path="res://assets/materials/mat_guardrail_metal.tres" id="4_met"]
 
 [sub_resource type="BoxMesh" id="Mesh_Body"]
-material = SubResource("Mat_RustBody")
-size = Vector3(2.4, 0.9, 5.2)
-
-[sub_resource type="StandardMaterial3D" id="Mat_RustCab"]
-albedo_color = Color(0.28, 0.18, 0.15, 1)
+material = ExtResource("2_rust")
+size = Vector3(2.4, 0.85, 5.2)
 
 [sub_resource type="BoxMesh" id="Mesh_Cab"]
-material = SubResource("Mat_RustCab")
-size = Vector3(1.9, 0.7, 2.3)
+material = ExtResource("2_rust")
+size = Vector3(1.9, 0.65, 2.3)
+
+[sub_resource type="BoxMesh" id="Mesh_Glass"]
+material = ExtResource("3_glass")
+size = Vector3(1.96, 0.44, 1.9)
+
+[sub_resource type="BoxMesh" id="Mesh_Bumper"]
+material = ExtResource("4_met")
+size = Vector3(2.46, 0.22, 0.24)
+
+[sub_resource type="CylinderMesh" id="Mesh_Wheel"]
+material = ExtResource("4_met")
+top_radius = 0.42
+bottom_radius = 0.42
+height = 0.32
+radial_segments = 10
 
 [sub_resource type="BoxShape3D" id="Shape_ObsCar"]
 size = Vector3(2.4, 1.6, 5.2)
@@ -26,12 +38,42 @@ half_width = 1.2
 half_length = 2.6
 
 [node name="BodyMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+transform = Transform3D(1, 0, 0, 0, 0.996195, -0.0871557, 0, 0.0871557, 0.996195, 0, 0.56, 0)
 mesh = SubResource("Mesh_Body")
 
 [node name="CabMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.2)
+transform = Transform3D(1, 0, 0, 0, 0.996195, -0.0871557, 0, 0.0871557, 0.996195, 0, 1.28, 0.2)
 mesh = SubResource("Mesh_Cab")
+
+[node name="GlassMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.996195, -0.0871557, 0, 0.0871557, 0.996195, 0, 1.28, 0.2)
+cast_shadow = 0
+mesh = SubResource("Mesh_Glass")
+
+[node name="FrontBumper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -2.58)
+cast_shadow = 0
+mesh = SubResource("Mesh_Bumper")
+
+[node name="WheelFL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -1.16, 0.40, -1.65)
+cast_shadow = 0
+mesh = SubResource("Mesh_Wheel")
+
+[node name="WheelFR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 1.16, 0.40, -1.65)
+cast_shadow = 0
+mesh = SubResource("Mesh_Wheel")
+
+[node name="WheelRL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -1.16, 0.40, 1.65)
+cast_shadow = 0
+mesh = SubResource("Mesh_Wheel")
+
+[node name="WheelRR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 1.16, 0.40, 1.65)
+cast_shadow = 0
+mesh = SubResource("Mesh_Wheel")
 
 [node name="Collider" type="StaticBody3D" parent="."]
 collision_layer = 8

@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/road_asphalt.gdshader" id="1_sh"]
+
+[resource]
+shader = ExtResource("1_sh")
+shader_parameter/base_asphalt = Color(0.22, 0.19, 0.17, 1)
+shader_parameter/dust_color = Color(0.68, 0.52, 0.34, 1)
+shader_parameter/line_center_color = Color(0.9, 0.68, 0.16, 1)
+shader_parameter/line_edge_color = Color(0.72, 0.68, 0.62, 1)
+shader_parameter/desert_dust_mix = 0.68
+shader_parameter/road_half_width = 12.0
+shader_parameter/flip_axis = false
+shader_parameter/show_markings = true

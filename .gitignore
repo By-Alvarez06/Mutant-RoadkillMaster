@@ -1,2 +1,8 @@
 reference/apk_unpacked/
 MUTANT+ROADKILL_1.1.2_APKPure.apk
+builds/
+*.apk
+*.aab
+*.keystore
+*.jks
+/assets/

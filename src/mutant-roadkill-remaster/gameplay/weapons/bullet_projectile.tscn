@@ -18,4 +18,5 @@ script = ExtResource("1_bul")
 pool_id = &"bullet_projectile"
 
 [node name="TracerMesh" type="MeshInstance3D" parent="."]
+cast_shadow = 0
 mesh = SubResource("Mesh_Bullet")

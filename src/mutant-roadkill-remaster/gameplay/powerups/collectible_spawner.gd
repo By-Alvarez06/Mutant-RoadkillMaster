@@ -26,6 +26,7 @@ func initialize(car: CarController, obs_spawner: ObstacleSpawner) -> void:
 	_obs_spawner = obs_spawner
 	if _initialized:
 		return
+	MaterialLibrary.precache_all()
 	_rng.randomize()
 
 	var pool_sz: int = 24

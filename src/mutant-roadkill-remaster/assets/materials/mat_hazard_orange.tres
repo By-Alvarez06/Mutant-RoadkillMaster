@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/hazard_stripe.gdshader" id="1_sh"]
+
+[resource]
+shader = ExtResource("1_sh")
+shader_parameter/stripe_a = Color(0.95, 0.46, 0.08, 1)
+shader_parameter/stripe_b = Color(0.11, 0.11, 0.13, 1)
+shader_parameter/stripe_freq = 1.6
+shader_parameter/wear_amount = 0.28

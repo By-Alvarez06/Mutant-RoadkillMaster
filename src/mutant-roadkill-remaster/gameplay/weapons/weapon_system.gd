@@ -106,7 +106,7 @@ func activate_on_car(level: int, car: CarController = null) -> void:
 	_on_car_cooldown = 0.0
 	on_car_active = true
 	if car != null:
-		car.set_turret_visible(true)
+		car.set_turret_visible(true, Vector3.ZERO, on_car_level)
 	EventBus.weapon_ammo_changed.emit(&"on_car", on_car_ammo, on_car_max_ammo)
 
 
@@ -181,9 +181,9 @@ func _step_on_car(delta: float, car: CarController, active_mutants: Array[Mutant
 
 	var target: Mutant = _pick_turret_target(car, active_mutants)
 	if target != null:
-		car.set_turret_visible(true, target.global_position)
+		car.set_turret_visible(true, target.global_position, on_car_level)
 	else:
-		car.set_turret_visible(true)
+		car.set_turret_visible(true, Vector3.ZERO, on_car_level)
 
 	if target == null or _on_car_cooldown > 0.0 or on_car_ammo <= 0:
 		return

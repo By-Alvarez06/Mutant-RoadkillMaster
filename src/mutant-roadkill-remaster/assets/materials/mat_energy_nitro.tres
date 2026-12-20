@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/energy_pulse.gdshader" id="1_sh"]
+
+[resource]
+shader = ExtResource("1_sh")
+shader_parameter/glow_color = Color(1, 0.48, 0.08, 1)
+shader_parameter/pulse_speed = 16.0
+shader_parameter/emission_strength = 2.8
+shader_parameter/alpha_base = 0.85
+shader_parameter/additive_look = true

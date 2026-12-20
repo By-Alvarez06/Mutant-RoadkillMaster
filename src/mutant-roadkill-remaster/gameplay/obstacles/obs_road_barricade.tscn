@@ -1,20 +1,20 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://gameplay/obstacles/obstacle.gd" id="1_obs"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_Barricade"]
-albedo_color = Color(0.95, 0.45, 0.08, 1)
+[ext_resource type="Material" path="res://assets/materials/mat_hazard_yellow.tres" id="2_haz"]
+[ext_resource type="Material" path="res://assets/materials/mat_guardrail_metal.tres" id="3_met"]
 
 [sub_resource type="BoxMesh" id="Mesh_Barricade"]
-material = SubResource("Mat_Barricade")
-size = Vector3(6.0, 1.4, 1.4)
+material = ExtResource("2_haz")
+size = Vector3(6.0, 0.85, 0.45)
 
-[sub_resource type="StandardMaterial3D" id="Mat_DarkTrim"]
-albedo_color = Color(0.14, 0.14, 0.16, 1)
+[sub_resource type="BoxMesh" id="Mesh_Leg"]
+material = ExtResource("3_met")
+size = Vector3(0.32, 1.4, 1.35)
 
-[sub_resource type="BoxMesh" id="Mesh_Trim"]
-material = SubResource("Mat_DarkTrim")
-size = Vector3(6.04, 0.3, 1.44)
+[sub_resource type="BoxMesh" id="Mesh_CrossBar"]
+material = ExtResource("3_met")
+size = Vector3(5.8, 0.22, 0.52)
 
 [sub_resource type="BoxShape3D" id="Shape_Barricade"]
 size = Vector3(6.0, 1.5, 1.4)
@@ -26,12 +26,28 @@ half_width = 3.0
 half_length = 0.7
 
 [node name="BarricadeMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
 mesh = SubResource("Mesh_Barricade")
 
-[node name="TrimMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-mesh = SubResource("Mesh_Trim")
+[node name="CrossBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_CrossBar")
+
+[node name="LegL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.7, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_Leg")
+
+[node name="LegC" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_Leg")
+
+[node name="LegR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.7, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_Leg")
 
 [node name="Collider" type="StaticBody3D" parent="."]
 collision_layer = 8

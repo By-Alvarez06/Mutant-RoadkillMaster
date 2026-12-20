@@ -13,4 +13,5 @@ script = ExtResource("1_vfx")
 pool_id = &"vfx_effect"
 
 [node name="BurstMesh" type="MeshInstance3D" parent="."]
+cast_shadow = 0
 mesh = SubResource("Mesh_VfxSphere")

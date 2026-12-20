@@ -1,34 +1,34 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://gameplay/track/track_chunk.gd" id="1_chunk"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_RoadCity"]
-albedo_color = Color(0.22, 0.23, 0.26, 1)
+[ext_resource type="Material" path="res://assets/materials/mat_road_city.tres" id="2_rc"]
+[ext_resource type="Material" path="res://assets/materials/mat_road_desert.tres" id="3_rd"]
+[ext_resource type="Material" path="res://assets/materials/mat_hazard_orange.tres" id="4_haz"]
+[ext_resource type="Material" path="res://assets/materials/mat_guardrail_metal.tres" id="5_rail"]
+[ext_resource type="Material" path="res://assets/materials/mat_desert_sand.tres" id="6_sand"]
 
 [sub_resource type="BoxMesh" id="Mesh_RoadHalfCity"]
-material = SubResource("Mat_RoadCity")
+material = ExtResource("2_rc")
 size = Vector3(24, 0.5, 40)
 
-[sub_resource type="StandardMaterial3D" id="Mat_RoadDesert"]
-albedo_color = Color(0.36, 0.31, 0.25, 1)
-
 [sub_resource type="BoxMesh" id="Mesh_RoadHalfDesert"]
-material = SubResource("Mat_RoadDesert")
+material = ExtResource("3_rd")
 size = Vector3(24, 0.5, 40)
 
 [sub_resource type="BoxShape3D" id="Shape_RoadFull"]
 size = Vector3(24, 0.5, 80)
 
-[sub_resource type="StandardMaterial3D" id="Mat_Gate"]
-albedo_color = Color(0.95, 0.55, 0.12, 1)
-
 [sub_resource type="BoxMesh" id="Mesh_GatePillar"]
-material = SubResource("Mat_Gate")
+material = ExtResource("5_rail")
 size = Vector3(1.5, 8, 2)
 
 [sub_resource type="BoxMesh" id="Mesh_GateTop"]
-material = SubResource("Mat_Gate")
-size = Vector3(27, 1.5, 2)
+material = ExtResource("4_haz")
+size = Vector3(27.5, 1.6, 2.2)
+
+[sub_resource type="BoxMesh" id="Mesh_SandHalf"]
+material = ExtResource("6_sand")
+size = Vector3(26, 0.35, 40)
 
 [sub_resource type="BoxShape3D" id="Shape_Rail"]
 size = Vector3(0.8, 2.0, 80)
@@ -50,22 +50,37 @@ shape = SubResource("Shape_RoadFull")
 
 [node name="MeshCityHalf" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -20)
+cast_shadow = 0
 mesh = SubResource("Mesh_RoadHalfCity")
 
 [node name="MeshDesertHalf" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -60)
+cast_shadow = 0
 mesh = SubResource("Mesh_RoadHalfDesert")
 
-[node name="GateLeft" type="MeshInstance3D" parent="."]
+[node name="SandOutL" type="MeshInstance3D" parent="." groups=["decor_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, -0.35, -60)
+cast_shadow = 0
+mesh = SubResource("Mesh_SandHalf")
+
+[node name="SandOutR" type="MeshInstance3D" parent="." groups=["decor_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -0.35, -60)
+cast_shadow = 0
+mesh = SubResource("Mesh_SandHalf")
+
+[node name="GateLeft" type="MeshInstance3D" parent="." groups=["decor_prop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.75, 4, -40)
+cast_shadow = 0
 mesh = SubResource("Mesh_GatePillar")
 
-[node name="GateRight" type="MeshInstance3D" parent="."]
+[node name="GateRight" type="MeshInstance3D" parent="." groups=["decor_prop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 4, -40)
+cast_shadow = 0
 mesh = SubResource("Mesh_GatePillar")
 
-[node name="GateTop" type="MeshInstance3D" parent="."]
+[node name="GateTop" type="MeshInstance3D" parent="." groups=["decor_prop"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.2, -40)
+cast_shadow = 0
 mesh = SubResource("Mesh_GateTop")
 
 [node name="GuardrailLeft" type="StaticBody3D" parent="."]

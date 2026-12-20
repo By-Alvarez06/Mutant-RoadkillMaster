@@ -138,8 +138,15 @@ func _update_telemetry() -> void:
 		pw_parts.append("%s:%d/%d" % [_weapon_sys.on_car_name, _weapon_sys.on_car_ammo, _weapon_sys.on_car_max_ammo])
 	var pw_str: String = " | ".join(pw_parts) if not pw_parts.is_empty() else "None"
 
+	var fps: int = Engine.get_frames_per_second()
+	var frame_ms: float = 1000.0 / float(maxi(1, fps))
+	var draw_calls: int = int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	var prims: int = int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	var qual_name: String = String(GraphicsQualityManager.get_preset()).to_upper()
+
 	telemetry_label.text = (
-		"FPS: %d | Dist: %.1f m (%.2f mi) | Tier: %s\n"
+		"FPS: %d (%.1f ms) | Draws: %d | Prims: %d | Qual: %s\n"
+		+ "Dist: %.1f m (%.2f mi) | Tier: %s | SmokeTier: %d\n"
 		+ "HP: %d/%d | Spd: %.1f m/s (G%d) | X: %.2f m%s\n"
 		+ "Vehicle: %s | Biome: %s | Corner: %s\n"
 		+ "Hang L:%d R:%d | Tip: %.1f deg | Kills:%d Combo:%dx SC:%d\n"
@@ -147,10 +154,15 @@ func _update_telemetry() -> void:
 		+ "Obs:%d Mut:%d | Shifts:%d | Pool Act:%d Av:%d Alloc:%d\n"
 		+ "Dev: [1-5]Spawn [G]PowerUp [U]UpgLv [B]SuperBomb [K]Dmg | Blue=Wnd Gold=Lck"
 	) % [
-		Engine.get_frames_per_second(),
+		fps,
+		frame_ms,
+		draw_calls,
+		prims,
+		qual_name,
 		_car.distance_meters,
 		miles,
 		tier_name,
+		_car.get_damage_smoke_tier(),
 		_car.current_hp,
 		_car.max_hp,
 		_car.current_speed,

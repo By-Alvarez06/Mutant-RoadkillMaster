@@ -2,7 +2,7 @@
 
 - **ID:** `SPEC-005`
 - **Título:** Remaster Visual, Optimización Móvil y Exportación Android (`arm64-v8a`)
-- **Estado:** `Borrador / Pendiente de Aprobación`
+- **Estado:** `Implementada y Verificada (APK arm64-v8a Generado)`
 - **Metodología:** Spec-Driven Development (SDD) — *Specify → Plan → Tasks → Implement → Verify* (`Context.md`)
 - **Dependencias:** [SPEC-000-apk-audit.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/specs/SPEC-000-apk-audit.md) (`Cerrada`), [SPEC-001-base-architecture-greybox.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/specs/SPEC-001-base-architecture-greybox.md) (`Cerrada`), [SPEC-002-combat-obstacles-mutants.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/specs/SPEC-002-combat-obstacles-mutants.md) (`Cerrada`), [SPEC-003-powerups-weapons-gamefeel.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/specs/SPEC-003-powerups-weapons-gamefeel.md) (`Cerrada`), [SPEC-004-offline-economy-garage-ui.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/specs/SPEC-004-offline-economy-garage-ui.md) (`Cerrada`), [GDD_Reference.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/reference/GDD_Reference.md), [ADR-001-arcade-vehicle-and-corner-system.md](file:///home/byron1/Repositorios/mutant-roadkill-remastered/docs/adr/ADR-001-arcade-vehicle-and-corner-system.md)
 
@@ -176,25 +176,25 @@ src/mutant-roadkill-remaster/
 
 ## Parte C — TASKS (Ordenadas por Dependencias)
 
-- [ ] **`T-501` — Configuración `.gitignore`, `project.godot` y `visual_config.json`:**
+- [x] **`T-501` — Configuración `.gitignore`, `project.godot` y `visual_config.json`:**
   Exigir exclusión de `builds/*.apk`/`*.keystore` en `.gitignore`, ajustar parámetros móviles en `project.godot`, crear `data/visual_config.json` y añadir getters tipados en `DataManager`.
-- [ ] **`T-502` — Shaders Móviles y Biblioteca de Materiales Compartidos:**
+- [x] **`T-502` — Shaders Móviles y Biblioteca de Materiales Compartidos:**
   Crear `road_asphalt.gdshader`, `building_facade.gdshader`, `desert_terrain.gdshader`, `energy_pulse.gdshader` y `MaterialLibrary` pre-cacheada (sin asignaciones en runtime).
-- [ ] **`T-503` — Remaster de los 8 Vehículos (`CarVisualBuilder`) + Humo de Daño:**
+- [x] **`T-503` — Remaster de los 8 Vehículos (`CarVisualBuilder`) + Humo de Daño:**
   Construir siluetas detalladas por `vehicle_id`, ruedas giratorias, evolución visual de torreta `Lv1..6`, escape Nitro, aura Shock y 3 niveles de humo de daño (`CarBrokenSmokeData`), manteniendo intactos hitboxes y slots.
-- [ ] **`T-504` — Remaster de los 7 Chunks de Pista y `EnvironmentController`:**
+- [x] **`T-504` — Remaster de los 7 Chunks de Pista y `EnvironmentController`:**
   Actualizar mallas, señales de curva 90°, alumbrado urbano y paisaje desértico en los 7 `.tscn`, más interpolación atmosférica continua entre `City` y `Desert`.
-- [ ] **`T-505` — Remaster de Obstáculos, Mutantes, Coleccionables y VFX:**
+- [x] **`T-505` — Remaster de Obstáculos, Mutantes, Coleccionables y VFX:**
   Actualizar los 4 obstáculos, silueta articulada/accesorios/animación procedural *Zero-GC* de mutantes (eliminando duplicación de materiales por spawn y controlando `TypeTag`), siluetas de pickups y optimización de sombras en `VfxEffect`.
-- [ ] **`T-506` — Tema UI Postapocalíptico (`wasteland_theme.tres`), Telemetría `DebugHUD` y Limpieza:**
+- [x] **`T-506` — Tema UI Postapocalíptico (`wasteland_theme.tres`), Telemetría `DebugHUD` y Limpieza:**
   Aplicar `wasteland_theme.tres` en las 8 pantallas UI, ampliar `DebugHUD` con FPS/*draw calls* y eliminar `ui/game_over_overlay.gd/.tscn`.
-- [ ] **`T-507` — `GraphicsQualityManager` + `SaveManager` + `SettingsMenu`:**
+- [x] **`T-507` — `GraphicsQualityManager` + `SaveManager` + `SettingsMenu`:**
   Implementar presets `Low`/`Medium`/`High`, persistir `graphics_quality`, `music_volume` y `music_muted` en `SaveManager` y exponer controles en `SettingsMenu`.
-- [ ] **`T-508` — Audio Reactivo de Motor, Música Industrial y SFX UI (`AudioManager`):**
+- [x] **`T-508` — Audio Reactivo de Motor, Música Industrial y SFX UI (`AudioManager`):**
   Pre-generar loop de motor modulado por velocidad/Nitro, loop musical opcional y tonos UI sin asignaciones en carrera.
-- [ ] **`T-509` — Branding, Íconos Android (`assets/icons/`), `export_presets.cfg` y `tools/export_android.sh`:**
+- [x] **`T-509` — Branding, Íconos Android (`assets/icons/`), `export_presets.cfg` y `tools/export_android.sh`:**
   Generar íconos PNG 192/432 + splash + `icon.svg`, completar `export_presets.cfg` (`arm64-v8a`, `permissions/vibrate=true`, `package/unique_name`, `edge_to_edge=true`) y crear script `tools/export_android.sh`.
-- [ ] **`T-510` — Suite de Verificación `tools/verify_spec005.gd`, Exportación APK y No Regresión:**
+- [x] **`T-510` — Suite de Verificación `tools/verify_spec005.gd`, Exportación APK y No Regresión:**
   Ejecutar `verify_spec005.gd`, exportar APK debug `arm64-v8a`, inspeccionar manifest/ABIs dentro del APK y re-ejecutar `verify_spec001..004.gd` al 100%.
 
 ---
@@ -217,17 +217,9 @@ src/mutant-roadkill-remaster/
 
 ---
 
-## Decisiones Pendientes de Confirmación (Antes de Implementar `SPEC-005`)
+## Decisiones Confirmadas de Diseño
 
-1. **Enfoque de arte 3D (*Clean-Room*):**
-   - **Opción A (Recomendada):** Remaster *Low-Poly* estilizado **100% autocontenido en Godot**, usando mallas compuestas detalladas (siluetas únicas para los 8 vehículos, mutantes articulados con accesorios, obstáculos y props urbanos/desérticos) y shaders procedurales PBR ligeros, sin dependencias de descarga externas.
-   - **Opción B:** Integrar packs `.glb` externos de licencia libre (ej. Kenney/Quaternius) que descargues o coloques en `src/mutant-roadkill-remaster/assets/`.
-2. **Visibilidad de etiquetas flotantes (`TypeTag`) sobre mutantes:**
-   - **Opción A (Recomendada):** Ocultar `TypeTag` en partida normal para lograr estética remasterizada limpia (las siluetas, accesorios, halos `_R` y colores distinguen cada tipo) y mostrarlo automáticamente cuando esté activo el *Debug Overlay* (`[F3]`).
-   - **Opción B:** Mantener `TypeTag` visible siempre sobre los mutantes también en el remaster.
-3. **Audio ambiental (motor dinámico + música sintetizada):**
-   - **Opción A (Recomendada):** Añadir sonido continuo de motor reactivo a la velocidad/*Nitro* + pista musical rítmica industrial sintetizada (opcional, con control independiente de volumen y *mute* en `SettingsMenu`).
-   - **Opción B:** Mantener únicamente los 12 SFX actuales de `SPEC-003` + clics de UI.
-4. **Exportación Android (`export_presets.cfg`) y prueba en dispositivo:**
-   - ¿Te parece bien usar `com.remaster.mutantroadkill` como `package/unique_name` para la exportación Debug `arm64-v8a`?
-   - ¿Deseas que durante `SPEC-005` dejemos generado el APK **Debug** firmado automáticamente listo para instalar por USB/`adb` (y probarlo juntos si conectas el móvil por `adb`), o prefieres configurarlo también con un keystore propio de *Release*?
+1. **Enfoque de arte 3D (*Clean-Room*):** **Opción A** — Remaster *Low-Poly* estilizado **100% autocontenido en Godot**, con mallas compuestas por vehículo/mutante/obstáculo y shaders procedurales móviles ligeros.
+2. **Visibilidad de etiquetas flotantes (`TypeTag`):** **Opción A** — Ocultas por defecto en partida normal para estética limpia; visibles automáticamente al activar `[F3]` / *Debug Overlay*.
+3. **Audio ambiental (motor dinámico + música sintetizada):** **Opción A** — Loop continuo de motor reactivo a velocidad/*Nitro* + pista musical rítmica industrial sintetizada + SFX UI, con controles independientes en `SettingsMenu`.
+4. **Exportación Android (`export_presets.cfg`):** `package/unique_name = "com.remaster.mutantroadkill"` con generación de APK **Debug** `arm64-v8a` firmado automáticamente listo para instalar en dispositivo Android.

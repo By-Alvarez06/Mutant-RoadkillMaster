@@ -8,19 +8,15 @@ var owner_chunk: TrackChunk = null
 var heading_idx: int = 0
 
 var _spin_time: float = 0.0
-var _mat: StandardMaterial3D = null
 
 @onready var visual_pivot: Node3D = $VisualPivot
 @onready var crate_mesh: MeshInstance3D = $VisualPivot/CrateMesh
+@onready var beacon_ring: MeshInstance3D = $VisualPivot/BeaconRing
 @onready var label_tag: Label3D = $VisualPivot/KindLabel
 
 
 func _ready() -> void:
-	_mat = StandardMaterial3D.new()
-	_mat.emission_enabled = true
-	_mat.emission_energy_multiplier = 0.75
-	if crate_mesh != null:
-		crate_mesh.material_override = _mat
+	pass
 
 
 func on_pool_acquire() -> void:
@@ -47,9 +43,11 @@ func configure(kind: StringName, world_pos: Vector3, h_idx: int, chunk: TrackChu
 	_spin_time = 0.0
 
 	var col: Color = _color_for_kind(kind_id)
-	if _mat != null:
-		_mat.albedo_color = col
-		_mat.emission = col
+	if crate_mesh != null:
+		crate_mesh.material_override = MaterialLibrary.get_pickup_material(kind_id)
+		crate_mesh.scale = _scale_for_kind(kind_id)
+	if beacon_ring != null:
+		beacon_ring.material_override = MaterialLibrary.get_pickup_ring_material(kind_id)
 	if label_tag != null:
 		label_tag.text = _label_for_kind(kind_id)
 		label_tag.modulate = col.lightened(0.35)
@@ -100,3 +98,17 @@ static func _label_for_kind(kind: StringName) -> String:
 			return "REPAIR"
 		_:
 			return String(kind).to_upper()
+
+
+static func _scale_for_kind(kind: StringName) -> Vector3:
+	match kind:
+		&"nitro_box":
+			return Vector3(0.75, 1.35, 0.75)
+		&"shock":
+			return Vector3(0.95, 1.15, 0.95)
+		&"money_bag":
+			return Vector3(1.10, 0.88, 1.10)
+		&"repair_kit":
+			return Vector3(1.15, 0.85, 0.85)
+		_:
+			return Vector3(1.0, 1.0, 1.0)

@@ -90,8 +90,13 @@ var _arc_traveled: float = 0.0
 var _arc_corner_chunk: TrackChunk = null
 var _arc_direction: int = 0
 var _wheel_spin_rad: float = 0.0
+var _vfx_pool: VfxPool = null
+var _smoke_timer: float = 0.0
+var _smoke_interval_mult: float = 1.0
+var _smoke_tiers: Array = []
 
 @onready var visual_root: Node3D = $VisualRoot
+@onready var visual_builder: CarVisualBuilder = $VisualRoot/VisualDetails
 @onready var chassis_mesh: MeshInstance3D = $VisualRoot/ChassisMesh
 @onready var cabin_mesh: MeshInstance3D = $VisualRoot/CabinMesh
 @onready var wheel_fl: MeshInstance3D = $VisualRoot/WheelFL
@@ -112,6 +117,8 @@ func _ready() -> void:
 	_load_configs()
 	if not InputManager.swipe_turn_requested.is_connected(_on_swipe_turn_requested):
 		InputManager.swipe_turn_requested.connect(_on_swipe_turn_requested)
+	if not EventBus.graphics_quality_changed.is_connected(_on_graphics_quality_changed):
+		EventBus.graphics_quality_changed.connect(_on_graphics_quality_changed)
 
 
 func setup(track_gen: TrackGenerator, initial_vehicle_id: StringName = &"") -> void:
@@ -160,6 +167,8 @@ func apply_vehicle_data(v_id: StringName) -> void:
 			_base_chassis_color = Color(float(color_arr[0]), float(color_arr[1]), float(color_arr[2]), float(color_arr[3]))
 			if _chassis_mat == null:
 				_chassis_mat = StandardMaterial3D.new()
+				_chassis_mat.metallic = 0.35
+				_chassis_mat.roughness = 0.36
 				chassis_mesh.material_override = _chassis_mat
 			_chassis_mat.albedo_color = _base_chassis_color
 
@@ -191,6 +200,31 @@ func apply_vehicle_data(v_id: StringName) -> void:
 	if slot_rb != null:
 		slot_rb.position = Vector3(half_w, slot_y, slot_z)
 
+	var used_external: bool = false
+	if visual_builder != null:
+		var prof: Dictionary = DataManager.get_vehicle_visual_profile(vehicle_id)
+		var acc_arr: Array = prof.get("accent_color", [0.9, 0.85, 0.8, 1.0]) as Array
+		var acc_col: Color = Color(float(acc_arr[0]), float(acc_arr[1]), float(acc_arr[2]), float(acc_arr[3])) if acc_arr.size() >= 4 else Color.WHITE
+		var wheels: Array[MeshInstance3D] = [wheel_fl, wheel_fr, wheel_rl, wheel_rr]
+		used_external = visual_builder.build_vehicle_visuals(vehicle_id, Vector3(w, h, l), acc_col, prof, wheels)
+		visual_builder.set_flash_overlay(Color.WHITE, false)
+		if turret_mount != null:
+			turret_mount.position.y = float(prof.get("turret_y_offset", 1.92))
+
+	var show_fallback: bool = not used_external
+	if chassis_mesh != null:
+		chassis_mesh.visible = show_fallback
+	if cabin_mesh != null:
+		cabin_mesh.visible = show_fallback
+	if wheel_fl != null:
+		wheel_fl.visible = show_fallback
+	if wheel_fr != null:
+		wheel_fr.visible = show_fallback
+	if wheel_rl != null:
+		wheel_rl.visible = show_fallback
+	if wheel_rr != null:
+		wheel_rr.visible = show_fallback
+
 	EventBus.player_hp_changed.emit(current_hp, max_hp)
 
 
@@ -219,6 +253,11 @@ func reset_run(v_id: StringName = &"") -> void:
 	if turret_mount != null:
 		turret_mount.visible = false
 		turret_mount.rotation = Vector3.ZERO
+	if visual_builder != null:
+		visual_builder.set_nitro_visual(false)
+		visual_builder.set_shock_visual(false)
+		visual_builder.set_flash_overlay(Color.WHITE, false)
+	_smoke_timer = 0.0
 	_invuln_timer = 0.0
 	_slowdown_timer = 0.0
 	_slowdown_factor = 1.0
@@ -267,6 +306,30 @@ func is_invulnerable() -> bool:
 func set_nitro_state(active: bool, spd_mult: float = 1.0) -> void:
 	is_nitro_active = active
 	nitro_speed_mult = maxf(1.0, spd_mult) if active else 1.0
+	if visual_builder != null:
+		visual_builder.set_nitro_visual(active or is_headstart_active)
+
+
+func set_vfx_pool(vfx: VfxPool) -> void:
+	_vfx_pool = vfx
+
+
+func set_shock_visual(active: bool) -> void:
+	if visual_builder != null:
+		visual_builder.set_shock_visual(active)
+
+
+func get_damage_smoke_tier() -> int:
+	if max_hp <= 0 or current_hp >= max_hp:
+		return 0
+	if current_hp <= 1:
+		return 3
+	var ratio: float = float(current_hp) / float(max_hp)
+	if ratio <= 0.34:
+		return 2
+	if ratio <= 0.67:
+		return 1
+	return 0
 
 
 func start_headstart(dist_m: float, speed_mps: float) -> void:
@@ -277,6 +340,8 @@ func start_headstart(dist_m: float, speed_mps: float) -> void:
 	_headstart_remaining_m = dist_m
 	_headstart_speed = maxf(120.0, speed_mps)
 	nitro_speed_mult = _headstart_speed / maxf(1.0, _nitro_max_speed)
+	if visual_builder != null:
+		visual_builder.set_nitro_visual(true)
 
 
 func revive_car(post_invuln_sec: float = 2.5) -> void:
@@ -308,10 +373,12 @@ func revive_car(post_invuln_sec: float = 2.5) -> void:
 		_begin_auto_cornering(_active_corner, auto_dir)
 
 
-func set_turret_visible(vis: bool, world_target: Vector3 = Vector3.ZERO) -> void:
+func set_turret_visible(vis: bool, world_target: Vector3 = Vector3.ZERO, turret_level: int = 1) -> void:
 	if turret_mount == null:
 		return
 	turret_mount.visible = vis
+	if vis and visual_builder != null:
+		visual_builder.configure_turret_tier(turret_mount, turret_level)
 	if vis and world_target != Vector3.ZERO and visual_root != null:
 		var local_tgt: Vector3 = visual_root.to_local(world_target)
 		var local_dir: Vector3 = Vector3(local_tgt.x, 0.0, local_tgt.z) - Vector3(turret_mount.position.x, 0.0, turret_mount.position.z)
@@ -328,6 +395,8 @@ func heal(amount: int) -> bool:
 	_hit_flash_timer = 0.25
 	if _chassis_mat != null:
 		_chassis_mat.albedo_color = Color(0.25, 1.0, 0.45, 1.0)
+	if visual_builder != null:
+		visual_builder.set_flash_overlay(Color(0.25, 1.0, 0.45, 1.0), true)
 	EventBus.player_hp_changed.emit(current_hp, max_hp)
 	return true
 
@@ -379,6 +448,8 @@ func apply_damage(amount: int, reason: StringName, bypass_invuln: bool = false) 
 	_hit_flash_timer = 0.2
 	if _chassis_mat != null:
 		_chassis_mat.albedo_color = Color(1.0, 0.95, 0.95, 1.0)
+	if visual_builder != null:
+		visual_builder.set_flash_overlay(Color(1.0, 0.95, 0.95, 1.0), true)
 
 	EventBus.player_damaged.emit(amount, reason)
 	EventBus.player_hp_changed.emit(current_hp, max_hp)
@@ -511,8 +582,11 @@ func _physics_process(delta: float) -> void:
 		_invuln_timer = maxf(0.0, _invuln_timer - delta)
 	if _hit_flash_timer > 0.0:
 		_hit_flash_timer = maxf(0.0, _hit_flash_timer - delta)
-		if _hit_flash_timer <= 0.0 and _chassis_mat != null:
-			_chassis_mat.albedo_color = _base_chassis_color
+		if _hit_flash_timer <= 0.0:
+			if _chassis_mat != null:
+				_chassis_mat.albedo_color = _base_chassis_color
+			if visual_builder != null:
+				visual_builder.set_flash_overlay(Color.WHITE, false)
 	if _slowdown_timer > 0.0:
 		_slowdown_timer = maxf(0.0, _slowdown_timer - delta)
 		var rec_t: float = 1.0 - (_slowdown_timer / 3.0)
@@ -541,8 +615,12 @@ func _physics_process(delta: float) -> void:
 			is_headstart_active = false
 			is_nitro_active = false
 			nitro_speed_mult = 1.0
+			if visual_builder != null:
+				visual_builder.set_nitro_visual(false)
 			_invuln_timer = 1.5
 			current_speed = _get_grade_target_speed(distance_meters)
+
+	_step_damage_smoke(delta)
 
 	if cornering_state == CorneringState.AUTO_CORNERING:
 		_step_auto_cornering(delta)
@@ -731,14 +809,17 @@ func _update_visual_rig(steer: float, extra_yaw_deg: float, delta: float) -> voi
 
 	_wheel_spin_rad = wrapf(_wheel_spin_rad - (current_speed / maxf(0.1, _wheel_radius)) * delta, -TAU, TAU)
 	var steer_wheel_yaw: float = deg_to_rad(-steer * 25.0)
-	if wheel_fl != null:
-		wheel_fl.rotation = Vector3(_wheel_spin_rad, steer_wheel_yaw, PI * 0.5)
-	if wheel_fr != null:
-		wheel_fr.rotation = Vector3(_wheel_spin_rad, steer_wheel_yaw, PI * 0.5)
-	if wheel_rl != null:
-		wheel_rl.rotation = Vector3(_wheel_spin_rad, 0.0, PI * 0.5)
-	if wheel_rr != null:
-		wheel_rr.rotation = Vector3(_wheel_spin_rad, 0.0, PI * 0.5)
+	if visual_builder != null and visual_builder.has_external_model():
+		visual_builder.update_external_wheels(_wheel_spin_rad, steer_wheel_yaw)
+	else:
+		if wheel_fl != null:
+			wheel_fl.rotation = Vector3(_wheel_spin_rad, steer_wheel_yaw, PI * 0.5)
+		if wheel_fr != null:
+			wheel_fr.rotation = Vector3(_wheel_spin_rad, steer_wheel_yaw, PI * 0.5)
+		if wheel_rl != null:
+			wheel_rl.rotation = Vector3(_wheel_spin_rad, 0.0, PI * 0.5)
+		if wheel_rr != null:
+			wheel_rr.rotation = Vector3(_wheel_spin_rad, 0.0, PI * 0.5)
 
 
 func _get_grade_target_speed(dist: float) -> float:
@@ -816,3 +897,45 @@ func _load_configs() -> void:
 	_corner_dead_dist = float(cc.get("dead_distance", _corner_dead_dist))
 	_corner_perfect_min = float(cc.get("perfect_min_distance", _corner_perfect_min))
 	_corner_perfect_max = float(cc.get("perfect_max_distance", _corner_perfect_max))
+
+	var vis_cfg: Dictionary = DataManager.get_visual_config()
+	var ds: Dictionary = vis_cfg.get("damage_smoke", {}) as Dictionary
+	_smoke_tiers = ds.get("tiers", []) as Array
+	var q_id: StringName = StringName(str(SaveManager.get_setting("graphics_quality", "medium")))
+	_on_graphics_quality_changed(q_id)
+
+
+func _on_graphics_quality_changed(preset_id: StringName) -> void:
+	if not DataManager.is_loaded():
+		return
+	var q: Dictionary = DataManager.get_quality_preset(preset_id)
+	_smoke_interval_mult = maxf(0.5, float(q.get("smoke_interval_mult", 1.0)))
+
+
+func _step_damage_smoke(delta: float) -> void:
+	var tier: int = get_damage_smoke_tier()
+	if tier <= 0 or _vfx_pool == null:
+		return
+	_smoke_timer -= delta
+	if _smoke_timer > 0.0:
+		return
+
+	var interval: float = 0.24
+	var col: Color = Color(0.65, 0.67, 0.70, 0.45)
+	var s0: float = 0.35
+	var s1: float = 1.35
+	var dur: float = 0.45
+	var idx: int = clampi(tier - 1, 0, _smoke_tiers.size() - 1)
+	if idx >= 0 and idx < _smoke_tiers.size():
+		var td: Dictionary = _smoke_tiers[idx] as Dictionary
+		interval = float(td.get("interval_sec", interval))
+		s0 = float(td.get("scale_start", s0))
+		s1 = float(td.get("scale_end", s1))
+		dur = float(td.get("duration_sec", dur))
+		var ca: Array = td.get("color", []) as Array
+		if ca.size() >= 4:
+			col = Color(float(ca[0]), float(ca[1]), float(ca[2]), float(ca[3]))
+
+	_smoke_timer = interval * _smoke_interval_mult
+	var hood_pos: Vector3 = global_position + get_forward_vector() * (_car_length * 0.32) + Vector3(0.0, 1.05, 0.0)
+	_vfx_pool.spawn_burst(&"damage_smoke", hood_pos, s0, s1, col, dur)

@@ -323,7 +323,10 @@ func apply_settings_to_systems() -> void:
 	InputManager.set_tilt_neutral_offset(float(get_setting("tilt_neutral_offset", 0.0)))
 	AudioManager.set_master_volume(float(get_setting("sfx_volume", 1.0)))
 	AudioManager.set_muted(bool(get_setting("sfx_muted", false)))
+	AudioManager.set_music_volume(float(get_setting("music_volume", 0.65)))
+	AudioManager.set_music_muted(bool(get_setting("music_muted", false)))
 	HapticsManager.enabled = bool(get_setting("haptics_enabled", true))
+	GraphicsQualityManager.apply_preset(StringName(str(get_setting("graphics_quality", "medium"))))
 
 
 func _try_read_and_verify(path: String) -> Dictionary:
@@ -421,8 +424,11 @@ func _build_default_profile() -> Dictionary:
 			"tilt_neutral_offset": 0.0,
 			"sfx_volume": 1.0,
 			"sfx_muted": false,
+			"music_volume": 0.65,
+			"music_muted": false,
 			"haptics_enabled": true,
 			"debug_overlay_enabled": false,
+			"graphics_quality": "medium",
 		},
 	}
 
@@ -438,6 +444,12 @@ func _migrate_and_sanitize(raw: Dictionary) -> Dictionary:
 		raw["items"] = def["items"]
 	if not (raw["settings"] is Dictionary):
 		raw["settings"] = def["settings"]
+	else:
+		var raw_set: Dictionary = raw["settings"] as Dictionary
+		var def_set: Dictionary = def["settings"] as Dictionary
+		for skey: Variant in def_set.keys():
+			if not raw_set.has(skey):
+				raw_set[skey] = def_set[skey]
 	if not (raw["unlocked_vehicles"] is Array) or (raw["unlocked_vehicles"] as Array).is_empty():
 		raw["unlocked_vehicles"] = ["car01"]
 	var unlocked: Array = raw["unlocked_vehicles"] as Array

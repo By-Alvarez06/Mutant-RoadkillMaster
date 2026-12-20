@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/desert_terrain.gdshader" id="1_sh"]
+
+[resource]
+shader = ExtResource("1_sh")
+shader_parameter/sand_light = Color(0.68, 0.39, 0.24, 1)
+shader_parameter/sand_dark = Color(0.44, 0.23, 0.15, 1)
+shader_parameter/ripple_scale = 0.28

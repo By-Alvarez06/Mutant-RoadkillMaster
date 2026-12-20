@@ -78,6 +78,7 @@ func reset_run() -> void:
 
 	if _car != null:
 		_car.set_nitro_state(false, 1.0)
+		_car.set_shock_visual(false)
 	if _weapon_sys != null:
 		_weapon_sys.reset_weapons(_car)
 
@@ -147,6 +148,7 @@ func activate_powerup(kind_id: StringName) -> void:
 			_shock_pulse_interval = float(s_cfg.get("pulse_interval_sec", 0.4))
 			_shock_radius = float(s_cfg.get("near_radius_m", 12.0))
 			_shock_pulse_timer = 0.01 # Fire initial shock pulse right away
+			_car.set_shock_visual(true)
 			EventBus.powerup_activated.emit(&"shock", shock_timer)
 		&"in_car_weapon":
 			if _weapon_sys != null:
@@ -223,6 +225,8 @@ func step_powerups(delta: float) -> void:
 		if _car != null and _car.is_nitro_active:
 			_car.set_nitro_state(false, 1.0)
 			nitro_timer = 0.0
+		if _car != null:
+			_car.set_shock_visual(false)
 		return
 
 	if nitro_timer > 0.0:
@@ -245,6 +249,7 @@ func step_powerups(delta: float) -> void:
 			_shock_pulse_timer = _shock_pulse_interval
 			_emit_shock_pulse()
 		if shock_timer <= 0.0:
+			_car.set_shock_visual(false)
 			EventBus.powerup_ended.emit(&"shock")
 
 	if repair_timer > 0.0:

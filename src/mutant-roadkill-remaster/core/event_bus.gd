@@ -42,3 +42,7 @@ signal mission_completed(mission_id: StringName, title: String, reward_sc: int, 
 signal shop_purchase_completed(category: StringName, item_id: StringName, cost_sc: int)
 signal revive_prompt_opened(cost_sc: int, has_item: bool, countdown_sec: float)
 signal player_revived(revive_count: int)
+
+# SPEC-005: Visual Remaster, Quality Presets, and Debug Tag Sync
+signal debug_overlay_changed(enabled: bool)
+signal graphics_quality_changed(preset_id: StringName)
