@@ -50,7 +50,7 @@ func refresh() -> void:
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		title.text = "%s — %s" % [str(m.get("title", "")), str(m.get("description", ""))]
 		var reward: Label = Label.new()
-		reward.text = "+%d SC  +%d Stars" % [int(m.get("reward_sc", 0)), int(m.get("reward_stars", 0))]
+		reward.text = "+%d Monedas  +%d ★" % [int(m.get("reward_sc", 0)), int(m.get("reward_stars", 0))]
 		top.add_child(title)
 		top.add_child(reward)
 

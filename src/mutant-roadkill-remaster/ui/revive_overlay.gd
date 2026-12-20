@@ -44,11 +44,11 @@ func _on_revive_prompt_opened(cost_sc: int, has_item: bool, countdown_sec: float
 	_timer = maxf(1.0, countdown_sec)
 	_active = true
 	countdown_label.text = "%.1f s" % _timer
-	balance_label.text = "Wallet: %d SC  |  Revive Kits: %d" % [SaveManager.get_sc(), SaveManager.get_item_count(&"revive")]
+	balance_label.text = "Saldo: %d Monedas  |  Kits de Revivir: %d" % [SaveManager.get_sc(), SaveManager.get_item_count(&"revive")]
 	if has_item:
-		btn_revive.text = "Use Revive Kit (%d)" % SaveManager.get_item_count(&"revive")
+		btn_revive.text = "Usar Kit de Revivir (%d)" % SaveManager.get_item_count(&"revive")
 	else:
-		btn_revive.text = "Revive (%d SC)" % cost_sc
+		btn_revive.text = "Revivir (%d Monedas)" % cost_sc
 	visible = true
 
 

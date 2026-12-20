@@ -27,54 +27,54 @@
   "upgrade_trees": [
     {
       "id": "in_car_weapon",
-      "display_name": "Driver Weapon",
-      "description": "Auto-shoots mutants clinging to the vehicle.",
+      "display_name": "Arma del Piloto",
+      "description": "Dispara automáticamente a mutantes colgados del vehículo.",
       "level_costs_sc": [400, 1000, 3500, 9000, 18000]
     },
     {
       "id": "on_car_weapon",
-      "display_name": "Roof Turret",
-      "description": "Auto-targets mutants ahead on the road.",
+      "display_name": "Torreta de Techo",
+      "description": "Apunta automáticamente a los mutantes al frente.",
       "level_costs_sc": [400, 1000, 3500, 9000, 18000]
     },
     {
       "id": "nitro_box",
-      "display_name": "Nitro Boost",
-      "description": "Invulnerable top-speed surge that smashes obstacles.",
+      "display_name": "Nitro Turbo",
+      "description": "Aceleración invulnerable que destroza obstáculos.",
       "level_costs_sc": [300, 800, 3000, 8000, 16000]
     },
     {
       "id": "shock",
-      "display_name": "Shock Field",
-      "description": "Electric pulses fry attached and nearby mutants.",
+      "display_name": "Campo Eléctrico",
+      "description": "Descargas eléctricas que eliminan mutantes cercanos.",
       "level_costs_sc": [300, 800, 3000, 8000, 16000]
     },
     {
       "id": "money_bag",
-      "display_name": "Coin Bag",
-      "description": "Increases instant SC bonus when picked up.",
+      "display_name": "Bolsa de Monedas",
+      "description": "Aumenta la recompensa instantánea de monedas al recogerla.",
       "level_costs_sc": [800, 2000, 4500, 8500, 15000]
     },
     {
       "id": "repair_kit",
-      "display_name": "Repair Kit",
-      "description": "Triggers automatic armor repairs more frequently.",
+      "display_name": "Kit de Reparación",
+      "description": "Activa reparaciones automáticas de blindaje con mayor frecuencia.",
       "level_costs_sc": [800, 2000, 4500, 8500, 15000]
     }
   ],
   "items": [
     {
       "id": "super_bomb",
-      "display_name": "Super Bomb x5",
-      "description": "Clears all mutants & obstacles within 100m on activation [B].",
+      "display_name": "Súper Bomba x5",
+      "description": "Limpia todos los mutantes y obstáculos en 100 m al activarla.",
       "cost_sc": 1200,
       "pack_qty": 5,
       "permanent": false
     },
     {
       "id": "headstart",
-      "display_name": "Headstart (1.5 mi)",
-      "description": "Launches 2,414 m forward at high invulnerable speed.",
+      "display_name": "Arranque Rápido (2.4 km)",
+      "description": "Avanza 2,414 m a gran velocidad invulnerable al iniciar.",
       "cost_sc": 1000,
       "pack_qty": 1,
       "distance_m": 2414.0,
@@ -83,8 +83,8 @@
     },
     {
       "id": "super_headstart",
-      "display_name": "Super Headstart (3.0 mi)",
-      "description": "Launches 4,828 m forward at blazing invulnerable speed.",
+      "display_name": "Súper Arranque (4.8 km)",
+      "description": "Avanza 4,828 m a máxima velocidad invulnerable al iniciar.",
       "cost_sc": 2500,
       "pack_qty": 1,
       "distance_m": 4828.0,
@@ -93,16 +93,16 @@
     },
     {
       "id": "revive",
-      "display_name": "Revive Pack x3",
-      "description": "Saves one free Revive without spending SC during countdown.",
+      "display_name": "Kit de Revivir x3",
+      "description": "Otorga 1 reanimación gratis sin gastar monedas tras chocar.",
       "cost_sc": 2200,
       "pack_qty": 3,
       "permanent": false
     },
     {
       "id": "bounty_hunter",
-      "display_name": "Bounty Hunter (3x SC)",
-      "description": "Triples SC earned from mutant kills for your next run.",
+      "display_name": "Cazarrecompensas (x3 Monedas)",
+      "description": "Triplica las monedas al eliminar mutantes en la siguiente carrera.",
       "cost_sc": 1500,
       "pack_qty": 1,
       "multiplier": 3,
@@ -110,8 +110,8 @@
     },
     {
       "id": "coin_doubler",
-      "display_name": "Coin Doubler (2x SC)",
-      "description": "Permanently doubles SC earned from every mutant kill.",
+      "display_name": "Duplicador (x2 Monedas)",
+      "description": "Duplica permanentemente las monedas ganadas por cada mutante.",
       "cost_sc": 100000,
       "pack_qty": 1,
       "multiplier": 2,

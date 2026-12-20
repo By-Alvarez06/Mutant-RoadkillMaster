@@ -44,30 +44,30 @@ alignment = 1
 [node name="TitleLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
-text = "PAUSED"
+text = "PAUSA"
 horizontal_alignment = 1
 
 [node name="BtnResume" type="Button" parent="SafeRoot/Center/Panel/Margin/VBox"]
 custom_minimum_size = Vector2(220, 44)
 layout_mode = 2
-text = "Resume [ESC]"
+text = "Continuar"
 
 [node name="BtnMissions" type="Button" parent="SafeRoot/Center/Panel/Margin/VBox"]
 custom_minimum_size = Vector2(220, 42)
 layout_mode = 2
-text = "Missions"
+text = "Misiones"
 
 [node name="BtnSettings" type="Button" parent="SafeRoot/Center/Panel/Margin/VBox"]
 custom_minimum_size = Vector2(220, 42)
 layout_mode = 2
-text = "Settings"
+text = "Ajustes"
 
 [node name="BtnRestart" type="Button" parent="SafeRoot/Center/Panel/Margin/VBox"]
 custom_minimum_size = Vector2(220, 42)
 layout_mode = 2
-text = "Restart Run"
+text = "Reiniciar carrera"
 
 [node name="BtnMainMenu" type="Button" parent="SafeRoot/Center/Panel/Margin/VBox"]
 custom_minimum_size = Vector2(220, 42)
 layout_mode = 2
-text = "Main Menu"
+text = "Menú principal"

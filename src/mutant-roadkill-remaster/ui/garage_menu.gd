@@ -46,7 +46,7 @@ func open_garage(initial_tab: int = Tab.VEHICLES) -> void:
 func refresh() -> void:
 	if not is_node_ready():
 		return
-	balance_label.text = "%d SC  |  %d Stars" % [SaveManager.get_sc(), SaveManager.get_stars()]
+	balance_label.text = "%d Monedas  |  %d ★" % [SaveManager.get_sc(), SaveManager.get_stars()]
 	btn_tab_vehicles.disabled = (current_tab == Tab.VEHICLES)
 	btn_tab_upgrades.disabled = (current_tab == Tab.UPGRADES)
 	btn_tab_items.disabled = (current_tab == Tab.ITEMS)
@@ -76,16 +76,16 @@ func _build_vehicles_tab() -> void:
 		var v_name: String = str(v.get("display_name", String(v_id)))
 		var max_hp: int = int(v.get("max_hp", 2))
 		var base_spd: float = float(v.get("base_speed", 40.0))
-		var buff: String = " | Passive: FastMeter 1.5x" if str(v.get("passive_buff", "")) == "fast_meter_fill" else ""
+		var buff: String = " | Pasiva: Medidor x1.5" if str(v.get("passive_buff", "")) == "fast_meter_fill" else ""
 		var ui_ind: Dictionary = v.get("ui_indicators", {}) as Dictionary
 
 		var row: HBoxContainer = _make_card_row()
 		var info: VBoxContainer = VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var title: Label = Label.new()
-		title.text = "%s (%d HP, Base %.0f m/s%s)" % [v_name, max_hp, base_spd, buff]
+		title.text = "%s (Blindaje %d, Vel. %.0f m/s%s)" % [v_name, max_hp, base_spd, buff]
 		var stats_lbl: Label = Label.new()
-		stats_lbl.text = "SPD %d%%   |   HND %d%%   |   ARM %d%%" % [
+		stats_lbl.text = "VEL %d%%   |   MAN %d%%   |   BLI %d%%" % [
 			int(roundf(float(ui_ind.get("speed", 0.5)) * 100.0)),
 			int(roundf(float(ui_ind.get("handling", 0.5)) * 100.0)),
 			int(roundf(float(ui_ind.get("armor", 0.25)) * 100.0)),
@@ -98,10 +98,10 @@ func _build_vehicles_tab() -> void:
 		btn.custom_minimum_size = Vector2(180, 42)
 		if SaveManager.is_vehicle_unlocked(v_id):
 			if v_id == eq_id:
-				btn.text = "EQUIPPED"
+				btn.text = "EQUIPADO"
 				btn.disabled = true
 			else:
-				btn.text = "Equip"
+				btn.text = "Equipar"
 				btn.pressed.connect(func() -> void:
 					if SaveManager.equip_vehicle(v_id):
 						vehicle_equipped.emit(v_id)
@@ -112,10 +112,10 @@ func _build_vehicles_tab() -> void:
 			var req_stars: int = int(eco.get("req_stars", 0))
 			var cost_sc: int = int(eco.get("cost_sc", 0))
 			if str(check.get("reason", "")) == "stars":
-				btn.text = "Need %d Stars" % req_stars
+				btn.text = "Requiere %d ★" % req_stars
 				btn.disabled = true
 			else:
-				btn.text = "Buy %d SC" % cost_sc
+				btn.text = "Comprar (%d)" % cost_sc
 				btn.disabled = not bool(check.get("ok", false))
 				btn.pressed.connect(func() -> void:
 					if SaveManager.buy_vehicle(v_id):
@@ -137,7 +137,7 @@ func _build_upgrades_tab() -> void:
 		var info: VBoxContainer = VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var title: Label = Label.new()
-		title.text = "%s  —  Lv %d / 6" % [str(t.get("display_name", tid)), cur_lvl]
+		title.text = "%s  —  Nv. %d / 6" % [str(t.get("display_name", tid)), cur_lvl]
 		var desc: Label = Label.new()
 		desc.text = "%s (%s)" % [str(t.get("description", "")), _upgrade_stat_preview(tid, cur_lvl)]
 		info.add_child(title)
@@ -147,10 +147,10 @@ func _build_upgrades_tab() -> void:
 		var btn: Button = Button.new()
 		btn.custom_minimum_size = Vector2(180, 42)
 		if cur_lvl >= 6 or next_cost < 0:
-			btn.text = "MAX LEVEL"
+			btn.text = "NIVEL MÁX."
 			btn.disabled = true
 		else:
-			btn.text = "Upgrade (%d SC)" % next_cost
+			btn.text = "Mejorar (%d)" % next_cost
 			btn.disabled = (SaveManager.get_sc() < next_cost)
 			btn.pressed.connect(func() -> void:
 				if SaveManager.buy_upgrade(tid):
@@ -172,7 +172,7 @@ func _build_items_tab() -> void:
 		var info: VBoxContainer = VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var title: Label = Label.new()
-		var owned_str: String = ("OWNED" if owned_cnt > 0 else "Not Owned") if is_perm else ("Owned: %d" % owned_cnt)
+		var owned_str: String = ("ADQUIRIDO" if owned_cnt > 0 else "No adquirido") if is_perm else ("En inventario: %d" % owned_cnt)
 		title.text = "%s  —  %s" % [str(item.get("display_name", iid)), owned_str]
 		var desc: Label = Label.new()
 		desc.text = str(item.get("description", ""))
@@ -183,10 +183,10 @@ func _build_items_tab() -> void:
 		var btn: Button = Button.new()
 		btn.custom_minimum_size = Vector2(180, 42)
 		if is_perm and owned_cnt > 0:
-			btn.text = "OWNED"
+			btn.text = "ADQUIRIDO"
 			btn.disabled = true
 		else:
-			btn.text = "Buy %d SC" % cost_sc
+			btn.text = "Comprar (%d)" % cost_sc
 			btn.disabled = (SaveManager.get_sc() < cost_sc)
 			btn.pressed.connect(func() -> void:
 				if SaveManager.buy_item(iid):
@@ -214,20 +214,20 @@ func _upgrade_stat_preview(tree_id: StringName, lvl: int) -> String:
 	match tree_id:
 		&"in_car_weapon":
 			var d: Dictionary = DataManager.get_in_car_weapon_level(lvl)
-			return "%d dmg, %d ammo" % [int(d.get("damage", 10)), int(d.get("ammo", 20))]
+			return "%d daño, %d balas" % [int(d.get("damage", 10)), int(d.get("ammo", 20))]
 		&"on_car_weapon":
 			var d2: Dictionary = DataManager.get_on_car_weapon_level(lvl)
-			return "%d dmg, %d ammo, %.0f RPM" % [int(d2.get("damage", 12)), int(d2.get("ammo", 55)), float(d2.get("rpm", 360))]
+			return "%d daño, %d balas, %.0f RPM" % [int(d2.get("damage", 12)), int(d2.get("ammo", 55)), float(d2.get("rpm", 360))]
 		&"nitro_box":
 			var d3: Dictionary = DataManager.get_nitrogen_level(lvl)
-			return "%.1fs, %.1fx spd" % [float(d3.get("duration_sec", 7.0)), float(d3.get("speed_mult", 1.0))]
+			return "%.1fs, x%.1f vel." % [float(d3.get("duration_sec", 7.0)), float(d3.get("speed_mult", 1.0))]
 		&"shock":
 			var d4: Dictionary = DataManager.get_shock_level(lvl)
-			return "%.0f dmg, %.1fs" % [float(d4.get("damage", 9.0)), float(d4.get("duration_sec", 4.0))]
+			return "%.0f daño, %.1fs" % [float(d4.get("damage", 9.0)), float(d4.get("duration_sec", 4.0))]
 		&"money_bag":
-			return "+%d SC" % DataManager.get_coin_bag_amount(lvl)
+			return "+%d Monedas" % DataManager.get_coin_bag_amount(lvl)
 		&"repair_kit":
 			var d5: Dictionary = DataManager.get_repair_kit_level(lvl)
-			return "Every %d spins" % int(d5.get("interval_activations", 10))
+			return "Cada %d giros" % int(d5.get("interval_activations", 10))
 		_:
-			return "Lv %d" % lvl
+			return "Nv. %d" % lvl

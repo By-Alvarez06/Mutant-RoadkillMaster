@@ -43,6 +43,8 @@ theme/custom="res://assets/themes/wasteland_theme.tres"
 [input_devices]
 
 joypads/ignore_joypad_on_unfocused_application=true
+sensors/enable_gravity=true
+sensors/enable_accelerometer=true
 
 [layer_names]
 

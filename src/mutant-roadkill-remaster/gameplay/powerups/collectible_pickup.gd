@@ -87,15 +87,15 @@ static func _label_for_kind(kind: StringName) -> String:
 		&"nitro_box":
 			return "NITRO"
 		&"shock":
-			return "SHOCK"
+			return "DESCARGA"
 		&"in_car_weapon":
-			return "DRIVER GUN"
+			return "ARMA PILOTO"
 		&"on_car_weapon":
-			return "TURRET"
+			return "TORRETA"
 		&"money_bag":
-			return "COINS+"
+			return "MONEDAS+"
 		&"repair_kit":
-			return "REPAIR"
+			return "REPARAR"
 		_:
 			return String(kind).to_upper()
 

@@ -429,6 +429,7 @@ func _build_default_profile() -> Dictionary:
 			"haptics_enabled": true,
 			"debug_overlay_enabled": false,
 			"graphics_quality": "medium",
+			"touch_buttons_opacity": 0.45,
 		},
 	}
 

@@ -9,7 +9,7 @@
     {
       "level": 1,
       "id": "pistol",
-      "display_name": "Pistol",
+      "display_name": "Pistola",
       "rpm": 150.0,
       "ammo": 20,
       "damage": 10.0,
@@ -18,7 +18,7 @@
     {
       "level": 2,
       "id": "pistol2",
-      "display_name": "Medium Pistol",
+      "display_name": "Pistola Mediana",
       "rpm": 150.0,
       "ammo": 24,
       "damage": 13.0,
@@ -27,7 +27,7 @@
     {
       "level": 3,
       "id": "Riotgun",
-      "display_name": "Twin Pistols",
+      "display_name": "Pistolas Dobles",
       "rpm": 150.0,
       "ammo": 24,
       "damage": 20.0,
@@ -36,7 +36,7 @@
     {
       "level": 4,
       "id": "Riotgun2",
-      "display_name": "Shotgun",
+      "display_name": "Escopeta",
       "rpm": 150.0,
       "ammo": 26,
       "damage": 30.0,
@@ -45,7 +45,7 @@
     {
       "level": 5,
       "id": "shortgun",
-      "display_name": "Dbl Barrel Shotgun",
+      "display_name": "Escopeta Doble",
       "rpm": 110.0,
       "ammo": 20,
       "damage": 50.0,
@@ -54,7 +54,7 @@
     {
       "level": 6,
       "id": "shortgun2",
-      "display_name": "Full Riot Shotgun",
+      "display_name": "Escopeta Pesada",
       "rpm": 110.0,
       "ammo": 20,
       "damage": 75.0,
@@ -65,7 +65,7 @@
     {
       "level": 1,
       "id": "machinegun_01",
-      "display_name": "Light MG",
+      "display_name": "Ametralladora Ligera",
       "rpm": 360.0,
       "ammo": 55,
       "damage": 12.0,
@@ -75,7 +75,7 @@
     {
       "level": 2,
       "id": "machinegun_02",
-      "display_name": "Light MG II",
+      "display_name": "Ametralladora Ligera II",
       "rpm": 360.0,
       "ammo": 60,
       "damage": 15.0,
@@ -85,7 +85,7 @@
     {
       "level": 3,
       "id": "machinegun_03",
-      "display_name": "Twin MG",
+      "display_name": "Ametralladora Doble",
       "rpm": 320.0,
       "ammo": 110,
       "damage": 11.0,
@@ -95,7 +95,7 @@
     {
       "level": 4,
       "id": "machinegun_04",
-      "display_name": "Twin MG II",
+      "display_name": "Ametralladora Doble II",
       "rpm": 320.0,
       "ammo": 120,
       "damage": 15.0,
@@ -105,7 +105,7 @@
     {
       "level": 5,
       "id": "machinegun_05",
-      "display_name": "Gatling Gun",
+      "display_name": "Cañón Gatling",
       "rpm": 420.0,
       "ammo": 70,
       "damage": 45.0,
@@ -115,7 +115,7 @@
     {
       "level": 6,
       "id": "machinegun_06",
-      "display_name": "Heavy Gatling",
+      "display_name": "Gatling Pesado",
       "rpm": 420.0,
       "ammo": 70,
       "damage": 75.0,

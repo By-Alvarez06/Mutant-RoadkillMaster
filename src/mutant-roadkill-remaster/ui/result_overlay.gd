@@ -32,9 +32,9 @@ func _on_run_started(_vehicle_id: StringName) -> void:
 
 
 func _on_run_ended(summary: Dictionary) -> void:
-	var headline: String = str(summary.get("headline", "Wrecked!"))
+	var reason: StringName = StringName(str(summary.get("reason", "")))
+	var headline: String = _localized_headline(reason, str(summary.get("headline", "¡Vehículo destruido!")))
 	var dist_m: float = float(summary.get("distance_meters", 0.0))
-	var dist_mi: float = float(summary.get("distance_miles", 0.0))
 	var best_m: float = float(summary.get("best_distance_meters", 0.0))
 	var is_new_best: bool = bool(summary.get("is_new_best", false))
 	var kills: int = int(summary.get("kills", 0))
@@ -47,13 +47,29 @@ func _on_run_ended(summary: Dictionary) -> void:
 
 	headline_label.text = headline
 	best_badge.visible = is_new_best
-	var mult_str: String = " (%dx Kill Bonus)" % coin_mult if coin_mult > 1 else ""
-	var mission_line: String = "\nMissions Completed: %d" % completed.size() if not completed.is_empty() else ""
+	var mult_str: String = " (Bono x%d)" % coin_mult if coin_mult > 1 else ""
+	var mission_line: String = "\nMisiones completadas: %d" % completed.size() if not completed.is_empty() else ""
 	stats_label.text = (
-		"Distance: %.1f m (%.2f mi)\n"
-		+ "Record Best: %.1f m (%.2f mi)\n"
-		+ "Mutants Killed: %d  |  Max Combo: %dx\n"
-		+ "Coins Earned: +%d SC%s\n"
-		+ "Wallet: %d SC  |  %d Stars%s"
-	) % [dist_m, dist_mi, best_m, best_m / 1609.34, kills, max_combo, coins, mult_str, total_sc, total_stars, mission_line]
+		"Distancia: %.1f m\n"
+		+ "Récord personal: %.1f m\n"
+		+ "Mutantes eliminados: %d  |  Combo máx.: x%d\n"
+		+ "Monedas ganadas: +%d%s\n"
+		+ "Saldo total: %d Monedas  |  %d ★%s"
+	) % [dist_m, best_m, kills, max_combo, coins, mult_str, total_sc, total_stars, mission_line]
 	visible = true
+
+
+static func _localized_headline(reason: StringName, fallback: String) -> String:
+	match reason:
+		&"ByJumper":
+			return "¡Los mutantes volcaron tu vehículo!"
+		&"ByClaw":
+			return "¡Los mutantes garra destruyeron tu blindaje!"
+		&"ByExplosion":
+			return "¡Impactaste con un mutante explosivo!"
+		&"ByObstacle":
+			return "¡Tu vehículo necesita más blindaje!"
+		&"ByCorner":
+			return "¡No tomaste la curva a tiempo!"
+		_:
+			return fallback if not fallback.is_empty() else "¡Vehículo destruido!"

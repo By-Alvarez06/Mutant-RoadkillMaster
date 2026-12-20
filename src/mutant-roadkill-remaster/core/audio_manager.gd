@@ -4,6 +4,8 @@ extends Node
 
 const SAMPLE_RATE: int = 22050
 const POOL_SIZE: int = 12
+const LOOP_TRAILER_SAMPLES: int = 64
+const SFX_TRAILER_SAMPLES: int = 32
 
 var muted: bool = false
 var master_volume: float = 1.0
@@ -40,6 +42,16 @@ func has_engine_loop() -> bool:
 
 func has_music_loop() -> bool:
 	return _music_loop != null
+
+
+func get_loop_safety_margins() -> Dictionary:
+	var eng_margin: int = 0
+	if _engine_loop != null:
+		eng_margin = (_engine_loop.data.size() / 2) - _engine_loop.loop_end
+	var mus_margin: int = 0
+	if _music_loop != null:
+		mus_margin = (_music_loop.data.size() / 2) - _music_loop.loop_end
+	return { "engine": eng_margin, "music": mus_margin }
 
 
 func play_sfx(sfx_id: StringName, pitch_scale: float = 1.0, volume_db: float = -6.0) -> void:
@@ -149,10 +161,10 @@ func _synthesize_all_clips() -> void:
 
 
 func _synthesize_ambient_loops() -> void:
-	# 1.0s seamless V8 engine rumble (harmonics + subtle exhaust grit)
+	# 1.0s seamless V8 engine rumble + 64-sample circular trailer preventing cubic resampler OOB read
 	var eng_samples: int = SAMPLE_RATE
 	var eng_pcm: PackedByteArray = PackedByteArray()
-	eng_pcm.resize(eng_samples * 2)
+	eng_pcm.resize((eng_samples + LOOP_TRAILER_SAMPLES) * 2)
 	var seed_e: int = 4099
 	for i: int in range(eng_samples):
 		var t: float = float(i) / float(SAMPLE_RATE)
@@ -163,22 +175,25 @@ func _synthesize_ambient_loops() -> void:
 		var noise: float = (float(seed_e % 2000) / 1000.0) - 1.0
 		sig = (sig * 0.82 + noise * 0.18) * 0.36
 		eng_pcm.encode_s16(i * 2, clampi(int(sig * 32767.0), -32767, 32767))
+	for j: int in range(LOOP_TRAILER_SAMPLES):
+		var src_sample: int = eng_pcm.decode_s16((j % eng_samples) * 2)
+		eng_pcm.encode_s16((eng_samples + j) * 2, src_sample)
 	_engine_loop = AudioStreamWAV.new()
 	_engine_loop.format = AudioStreamWAV.FORMAT_16_BITS
 	_engine_loop.mix_rate = SAMPLE_RATE
 	_engine_loop.stereo = false
+	_engine_loop.data = eng_pcm
 	_engine_loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	_engine_loop.loop_begin = 0
-	_engine_loop.loop_end = eng_samples
-	_engine_loop.data = eng_pcm
+	_engine_loop.loop_end = eng_samples - 4
 	if _engine_player != null:
 		_engine_player.stream = _engine_loop
 
-	# 4.0s seamless 120 BPM wasteland bass + kick groove (integer cycles for clean loop)
+	# 4.0s seamless 120 BPM wasteland bass + kick groove + 64-sample circular trailer
 	var mus_sec: float = 4.0
 	var mus_samples: int = int(mus_sec * float(SAMPLE_RATE))
 	var mus_pcm: PackedByteArray = PackedByteArray()
-	mus_pcm.resize(mus_samples * 2)
+	mus_pcm.resize((mus_samples + LOOP_TRAILER_SAMPLES) * 2)
 	var bass_notes: Array[float] = [55.0, 55.0, 65.41, 73.42, 55.0, 55.0, 82.41, 65.41]
 	var seed_m: int = 8191
 	for i: int in range(mus_samples):
@@ -197,14 +212,17 @@ func _synthesize_ambient_loops() -> void:
 		var hat_sig: float = n * exp(-hat_pos * 24.0) * 0.10
 		var total: float = (bass_sig + kick_sig + hat_sig) * 0.72
 		mus_pcm.encode_s16(i * 2, clampi(int(total * 32767.0), -32767, 32767))
+	for j: int in range(LOOP_TRAILER_SAMPLES):
+		var src_m: int = mus_pcm.decode_s16((j % mus_samples) * 2)
+		mus_pcm.encode_s16((mus_samples + j) * 2, src_m)
 	_music_loop = AudioStreamWAV.new()
 	_music_loop.format = AudioStreamWAV.FORMAT_16_BITS
 	_music_loop.mix_rate = SAMPLE_RATE
 	_music_loop.stereo = false
+	_music_loop.data = mus_pcm
 	_music_loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	_music_loop.loop_begin = 0
-	_music_loop.loop_end = mus_samples
-	_music_loop.data = mus_pcm
+	_music_loop.loop_end = mus_samples - 4
 	if _music_player != null:
 		_music_player.stream = _music_loop
 
@@ -212,7 +230,7 @@ func _synthesize_ambient_loops() -> void:
 func _make_tone(duration_sec: float, freq_start: float, freq_end: float, amp: float, noise_mix: float) -> AudioStreamWAV:
 	var total_samples: int = maxi(64, int(duration_sec * float(SAMPLE_RATE)))
 	var pcm: PackedByteArray = PackedByteArray()
-	pcm.resize(total_samples * 2)
+	pcm.resize((total_samples + SFX_TRAILER_SAMPLES) * 2)
 	var phase: float = 0.0
 	var seed_val: int = 1337
 	for i: int in range(total_samples):
@@ -225,6 +243,8 @@ func _make_tone(duration_sec: float, freq_start: float, freq_end: float, amp: fl
 		var sig: float = lerpf(sin(phase), noise, noise_mix) * amp * env
 		var sample_i: int = clampi(int(sig * 32767.0), -32767, 32767)
 		pcm.encode_s16(i * 2, sample_i)
+	for j: int in range(SFX_TRAILER_SAMPLES):
+		pcm.encode_s16((total_samples + j) * 2, 0)
 	var wav: AudioStreamWAV = AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.mix_rate = SAMPLE_RATE

@@ -38,7 +38,7 @@ size_flags_vertical = 0
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
 theme_override_font_sizes/font_size = 18
-text = "0 SC  |  0 Stars  |  Best: 0.0 m"
+text = "0 Monedas  |  0 ★  |  Récord: 0.0 m"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="SafeRoot/VBox"]
@@ -62,21 +62,21 @@ horizontal_alignment = 1
 [node name="VehicleLabel" type="Label" parent="SafeRoot/VBox/CenterBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Equipped: Old Muscle (2 HP Armor)"
+text = "Vehículo: Old Muscle (Blindaje 2)"
 horizontal_alignment = 1
 
 [node name="BountyCheck" type="CheckBox" parent="SafeRoot/VBox/CenterBox"]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Use Bounty Hunter 3x SC (0 left)"
+text = "Usar Cazarrecompensas x3 Monedas (0 disp.)"
 
 [node name="BtnPlay" type="Button" parent="SafeRoot/VBox/CenterBox"]
 custom_minimum_size = Vector2(300, 58)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 24
-text = "PLAY"
+text = "JUGAR"
 
 [node name="SubButtons" type="HBoxContainer" parent="SafeRoot/VBox/CenterBox"]
 layout_mode = 2
@@ -86,17 +86,17 @@ alignment = 1
 [node name="BtnGarage" type="Button" parent="SafeRoot/VBox/CenterBox/SubButtons"]
 custom_minimum_size = Vector2(140, 46)
 layout_mode = 2
-text = "GARAGE"
+text = "GARAJE"
 
 [node name="BtnMissions" type="Button" parent="SafeRoot/VBox/CenterBox/SubButtons"]
 custom_minimum_size = Vector2(140, 46)
 layout_mode = 2
-text = "MISSIONS"
+text = "MISIONES"
 
 [node name="BtnSettings" type="Button" parent="SafeRoot/VBox/CenterBox/SubButtons"]
 custom_minimum_size = Vector2(140, 46)
 layout_mode = 2
-text = "SETTINGS"
+text = "AJUSTES"
 
 [node name="SpacerBottom" type="Control" parent="SafeRoot/VBox"]
 layout_mode = 2

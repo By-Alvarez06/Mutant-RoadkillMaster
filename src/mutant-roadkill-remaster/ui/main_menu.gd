@@ -39,17 +39,17 @@ func refresh() -> void:
 	var sc: int = SaveManager.get_sc()
 	var stars: int = SaveManager.get_stars()
 	var best_m: float = SaveManager.get_best_distance()
-	var doubler_tag: String = "  |  2x SC ACTIVE" if SaveManager.is_coin_doubler_owned() else ""
-	balance_label.text = "%d SC   |   %d Stars   |   Best: %.1f m (%.2f mi)%s" % [sc, stars, best_m, best_m / 1609.34, doubler_tag]
+	var doubler_tag: String = "  |  x2 MONEDAS ACTIVO" if SaveManager.is_coin_doubler_owned() else ""
+	balance_label.text = "%d Monedas   |   %d ★   |   Récord: %.1f m%s" % [sc, stars, best_m, doubler_tag]
 
 	var eq_id: StringName = SaveManager.get_equipped_vehicle_id()
 	var v_data: Dictionary = DataManager.get_vehicle_data(eq_id)
 	var v_name: String = str(v_data.get("display_name", String(eq_id)))
 	var v_hp: int = int(v_data.get("max_hp", 2))
-	vehicle_label.text = "Equipped: %s (%d HP Armor)" % [v_name, v_hp]
+	vehicle_label.text = "Vehículo: %s (Blindaje %d)" % [v_name, v_hp]
 
 	var bh_cnt: int = SaveManager.get_item_count(&"bounty_hunter")
 	bounty_check.visible = (bh_cnt > 0)
-	bounty_check.text = "Use Bounty Hunter 3x SC (%d left)" % bh_cnt
+	bounty_check.text = "Usar Cazarrecompensas x3 Monedas (%d disp.)" % bh_cnt
 	if bh_cnt <= 0:
 		bounty_check.button_pressed = false

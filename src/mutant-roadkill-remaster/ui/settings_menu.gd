@@ -1,7 +1,7 @@
 class_name SettingsMenu
 extends CanvasLayer
 
-## Settings screen persisting controls, graphics quality, tilt calibration, audio, music, haptics, and Debug Overlay.
+## Settings screen persisting controls, touch opacity, graphics quality, tilt, audio, haptics, and debug overlay.
 
 signal close_pressed()
 signal debug_overlay_toggled(enabled: bool)
@@ -11,21 +11,23 @@ const QUALITY_KEYS: Array[StringName] = [&"low", &"medium", &"high"]
 var _syncing_ui: bool = false
 
 @onready var safe_root: MarginContainer = $SafeRoot
-@onready var mode_option: OptionButton = $SafeRoot/Center/Panel/Margin/VBox/ModeRow/ModeOption
-@onready var quality_option: OptionButton = $SafeRoot/Center/Panel/Margin/VBox/QualityRow/QualityOption
-@onready var sens_slider: HSlider = $SafeRoot/Center/Panel/Margin/VBox/SensRow/SensSlider
-@onready var sens_value_label: Label = $SafeRoot/Center/Panel/Margin/VBox/SensRow/SensValue
-@onready var invert_check: CheckBox = $SafeRoot/Center/Panel/Margin/VBox/InvertCheck
-@onready var btn_calibrate: Button = $SafeRoot/Center/Panel/Margin/VBox/BtnCalibrate
-@onready var vol_slider: HSlider = $SafeRoot/Center/Panel/Margin/VBox/VolRow/VolSlider
-@onready var vol_value_label: Label = $SafeRoot/Center/Panel/Margin/VBox/VolRow/VolValue
-@onready var music_slider: HSlider = $SafeRoot/Center/Panel/Margin/VBox/MusicRow/MusicSlider
-@onready var music_value_label: Label = $SafeRoot/Center/Panel/Margin/VBox/MusicRow/MusicValue
-@onready var mute_check: CheckBox = $SafeRoot/Center/Panel/Margin/VBox/AudioChecksRow/MuteCheck
-@onready var music_mute_check: CheckBox = $SafeRoot/Center/Panel/Margin/VBox/AudioChecksRow/MusicMuteCheck
-@onready var haptics_check: CheckBox = $SafeRoot/Center/Panel/Margin/VBox/HapticsCheck
-@onready var debug_check: CheckBox = $SafeRoot/Center/Panel/Margin/VBox/DebugCheck
-@onready var btn_close: Button = $SafeRoot/Center/Panel/Margin/VBox/BtnClose
+@onready var mode_option: OptionButton = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/ModeRow/ModeOption
+@onready var touch_opacity_slider: HSlider = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/TouchOpacityRow/TouchOpacitySlider
+@onready var touch_opacity_value: Label = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/TouchOpacityRow/TouchOpacityValue
+@onready var quality_option: OptionButton = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/QualityRow/QualityOption
+@onready var sens_slider: HSlider = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/SensRow/SensSlider
+@onready var sens_value_label: Label = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/SensRow/SensValue
+@onready var invert_check: CheckBox = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/InvertCheck
+@onready var btn_calibrate: Button = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/BtnCalibrate
+@onready var vol_slider: HSlider = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/VolRow/VolSlider
+@onready var vol_value_label: Label = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/VolRow/VolValue
+@onready var music_slider: HSlider = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/MusicRow/MusicSlider
+@onready var music_value_label: Label = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/MusicRow/MusicValue
+@onready var mute_check: CheckBox = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/AudioChecksRow/MuteCheck
+@onready var music_mute_check: CheckBox = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/AudioChecksRow/MusicMuteCheck
+@onready var haptics_check: CheckBox = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/HapticsCheck
+@onready var debug_check: CheckBox = $SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/DebugCheck
+@onready var btn_close: Button = $SafeRoot/Center/Panel/Margin/RootVBox/BtnClose
 
 
 func _ready() -> void:
@@ -34,18 +36,23 @@ func _ready() -> void:
 	UiLayoutHelper.apply_safe_area(safe_root, 20, 16)
 
 	mode_option.clear()
-	mode_option.add_item("Tilt (Accelerometer)", InputManager.ControlMode.TILT)
-	mode_option.add_item("Touch Buttons", InputManager.ControlMode.TOUCH_BUTTONS)
-	mode_option.add_item("Keyboard (PC)", InputManager.ControlMode.KEYBOARD)
+	mode_option.add_item("Inclinación (Acelerómetro)", InputManager.ControlMode.TILT)
+	mode_option.add_item("Botones Táctiles", InputManager.ControlMode.TOUCH_BUTTONS)
+	mode_option.add_item("Teclado", InputManager.ControlMode.KEYBOARD)
 
 	quality_option.clear()
-	quality_option.add_item("Low (Battery)", 0)
-	quality_option.add_item("Medium (Balanced)", 1)
-	quality_option.add_item("High (Sharp)", 2)
+	quality_option.add_item("Baja (Ahorro batería)", 0)
+	quality_option.add_item("Media (Equilibrada)", 1)
+	quality_option.add_item("Alta (Nítida)", 2)
 
 	mode_option.item_selected.connect(func(idx: int) -> void:
 		if not _syncing_ui:
 			SaveManager.set_setting("control_mode", mode_option.get_item_id(idx))
+	)
+	touch_opacity_slider.value_changed.connect(func(val: float) -> void:
+		_update_touch_opacity_label(val)
+		if not _syncing_ui:
+			SaveManager.set_setting("touch_buttons_opacity", val)
 	)
 	quality_option.item_selected.connect(func(idx: int) -> void:
 		if not _syncing_ui:
@@ -115,6 +122,11 @@ func refresh_from_save() -> void:
 		if mode_option.get_item_id(idx) == mode_id:
 			mode_option.select(idx)
 			break
+
+	var op: float = clampf(float(SaveManager.get_setting("touch_buttons_opacity", 0.45)), 0.0, 1.0)
+	touch_opacity_slider.value = op
+	_update_touch_opacity_label(op)
+
 	var q_str: String = str(SaveManager.get_setting("graphics_quality", "medium"))
 	var q_sel: int = QUALITY_KEYS.find(StringName(q_str))
 	quality_option.select(q_sel if q_sel >= 0 else 1)
@@ -134,3 +146,8 @@ func refresh_from_save() -> void:
 	haptics_check.button_pressed = bool(SaveManager.get_setting("haptics_enabled", true))
 	debug_check.button_pressed = bool(SaveManager.get_setting("debug_overlay_enabled", false))
 	_syncing_ui = false
+
+
+func _update_touch_opacity_label(val: float) -> void:
+	var pct: int = int(roundf(clampf(val, 0.0, 1.0) * 100.0))
+	touch_opacity_value.text = "Invisible (0%)" if pct == 0 else "%d%%" % pct

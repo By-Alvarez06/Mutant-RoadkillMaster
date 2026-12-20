@@ -142,8 +142,11 @@ func _run_all_checks() -> void:
 	save_mgr.call("set_setting", "music_volume", 0.45)
 	save_mgr.call("load_profile")
 	var persisted_vol: float = float(save_mgr.call("get_setting", "music_volume", 0.0))
-	var aud_ok: bool = bool(audio_mgr.call("has_engine_loop")) and bool(audio_mgr.call("has_music_loop")) and int(audio_mgr.call("get_clip_count")) >= 15
-	var ca05_ok: bool = _assert(q_low_ok and q_high_ok and q_med_ok and is_equal_approx(persisted_vol, 0.45) and aud_ok, "Quality presets & audio loops/persistence OK")
+	var aud_margins: Dictionary = audio_mgr.call("get_loop_safety_margins") as Dictionary
+	var eng_m: int = int(aud_margins.get("engine", 0))
+	var mus_m: int = int(aud_margins.get("music", 0))
+	var aud_ok: bool = bool(audio_mgr.call("has_engine_loop")) and bool(audio_mgr.call("has_music_loop")) and int(audio_mgr.call("get_clip_count")) >= 15 and eng_m >= 32 and mus_m >= 32
+	var ca05_ok: bool = _assert(q_low_ok and q_high_ok and q_med_ok and is_equal_approx(persisted_vol, 0.45) and aud_ok, "Quality presets & audio loops/margins/persistence OK (margins %d/%d)" % [eng_m, mus_m])
 	print("%s CA-05: Quality low/high/med=%s/%s/%s, Clips=%d, EngineLoop=%s, MusicLoop=%s" % [
 		"PASS" if ca05_ok else "FAIL",
 		q_low_ok,
@@ -187,12 +190,15 @@ func _run_all_checks() -> void:
 	var tele_lbl: Label = debug_hud.get("telemetry_label") as Label
 	var tele_ok: bool = tele_lbl != null and tele_lbl.text.contains("Draws:") and tele_lbl.text.contains("Qual:")
 	var preset_txt: String = FileAccess.get_file_as_string("res://export_presets.cfg")
+	var proj_txt: String = FileAccess.get_file_as_string("res://project.godot")
+	var sensors_ok: bool = proj_txt.contains("sensors/enable_gravity=true") and proj_txt.contains("sensors/enable_accelerometer=true")
 	var exp_ok: bool = (
 		preset_txt.contains("architectures/arm64-v8a=true")
 		and preset_txt.contains("architectures/armeabi-v7a=false")
 		and preset_txt.contains("package/unique_name=\"com.remaster.mutantroadkill\"")
 		and preset_txt.contains("package/name=\"Mutant Roadkill Remastered\"")
 		and preset_txt.contains("permissions/vibrate=true")
+		and sensors_ok
 	)
 	var icons_ok: bool = (
 		FileAccess.file_exists("res://assets/icons/icon_main_192.png")
@@ -203,6 +209,34 @@ func _run_all_checks() -> void:
 	var ca07_ok: bool = _assert(tele_ok and exp_ok and icons_ok, "Telemetry (%s), export_presets (%s), icons (%s)" % [tele_ok, exp_ok, icons_ok])
 	print("%s CA-07: DebugHUD telemetry=%s, export_presets=%s, icons=%s" % ["PASS" if ca07_ok else "FAIL", tele_ok, exp_ok, icons_ok])
 	all_ok = all_ok and ca07_ok
+
+	# CA-08: 25%/25% Touch buttons, configurable opacity & Spanish UI without PC key hints
+	var ghud: CanvasLayer = main.get("gameplay_hud") as CanvasLayer
+	var pause_ov: CanvasLayer = main.get("pause_overlay") as CanvasLayer
+	var res_ov: CanvasLayer = main.get("result_overlay") as CanvasLayer
+	var btn_tl: Button = ghud.get("btn_touch_left") as Button
+	var btn_tr: Button = ghud.get("btn_touch_right") as Button
+	var btn_pause: Button = ghud.get("btn_pause") as Button
+	var btn_sb: Button = ghud.get("btn_super_bomb") as Button
+	var span_ok: bool = (
+		btn_tl != null and btn_tr != null
+		and is_equal_approx(btn_tl.anchor_left, 0.0) and is_equal_approx(btn_tl.anchor_right, 0.25)
+		and is_equal_approx(btn_tr.anchor_left, 0.75) and is_equal_approx(btn_tr.anchor_right, 1.0)
+	)
+	save_mgr.call("set_setting", "touch_buttons_opacity", 0.0)
+	var op0_ok: bool = btn_tl != null and is_equal_approx(btn_tl.modulate.a, 0.0) and is_equal_approx(btn_tr.modulate.a, 0.0)
+	save_mgr.call("set_setting", "touch_buttons_opacity", 0.65)
+	var op65_ok: bool = btn_tl != null and is_equal_approx(btn_tl.modulate.a, 0.65) and is_equal_approx(btn_tr.modulate.a, 0.65)
+	var no_keys_ok: bool = (
+		not btn_pause.text.contains("[")
+		and not btn_sb.text.contains("[")
+		and not (pause_ov.get_node("SafeRoot/Center/Panel/Margin/VBox/BtnResume") as Button).text.contains("[")
+		and not (res_ov.get_node("SafeRoot/Center/Panel/Margin/VBox/ButtonRow/BtnPlayAgain") as Button).text.contains("[")
+		and str(ghud.call("_format_perfect_banner", &"scratch_mutant")) == "¡MUTANTE RASPADO!"
+	)
+	var ca08_ok: bool = _assert(span_ok and op0_ok and op65_ok and no_keys_ok, "25%/25% TouchZones, opacity (0.0/0.65), & Spanish UI without PC keys")
+	print("%s CA-08: TouchZones 25%%/25%%=%s, Opacity=%s/%s, SpanishNoKeys=%s" % ["PASS" if ca08_ok else "FAIL", span_ok, op0_ok, op65_ok, no_keys_ok])
+	all_ok = all_ok and ca08_ok
 
 	_cleanup_temp_files()
 	if all_ok:

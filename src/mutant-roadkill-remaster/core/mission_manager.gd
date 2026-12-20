@@ -66,6 +66,7 @@ func _connect_events() -> void:
 	EventBus.perfect_action_triggered.connect(_on_perfect_action_triggered)
 	EventBus.super_bomb_triggered.connect(_on_super_bomb_triggered)
 	EventBus.shop_purchase_completed.connect(_on_shop_purchase_completed)
+	EventBus.run_ended.connect(_on_run_ended)
 
 
 func _on_run_started(_vehicle_id: StringName) -> void:
@@ -78,12 +79,16 @@ func _on_run_started(_vehicle_id: StringName) -> void:
 	EventBus.mission_progress_updated.emit(get_active_missions())
 
 
+func _on_run_ended(_summary: Dictionary) -> void:
+	_persist_state()
+
+
 func _on_run_distance_updated(dist_m: float, _spd: float) -> void:
 	var delta_d: float = maxf(0.0, dist_m - _last_dist_reported)
 	_last_dist_reported = dist_m
 	_run_stats["run_distance"] = dist_m
 	_cumulative_stats["total_distance"] = float(_cumulative_stats.get("total_distance", 0.0)) + delta_d
-	_evaluate_progress()
+	_evaluate_progress(false)
 
 
 func _on_enemy_killed(_id: StringName, hurt_type: StringName, _sc: int, _en: float) -> void:
@@ -92,28 +97,28 @@ func _on_enemy_killed(_id: StringName, hurt_type: StringName, _sc: int, _en: flo
 	if hurt_type == &"obstacle":
 		_run_stats["run_scrapes"] = float(_run_stats.get("run_scrapes", 0.0)) + 1.0
 		_cumulative_stats["total_scrapes"] = float(_cumulative_stats.get("total_scrapes", 0.0)) + 1.0
-	_evaluate_progress()
+	_evaluate_progress(false)
 
 
 func _on_corner_turn_executed(_dir: int, is_perfect: bool) -> void:
 	if is_perfect:
 		_run_stats["run_perfect_drifts"] = float(_run_stats.get("run_perfect_drifts", 0.0)) + 1.0
 		_cumulative_stats["total_perfect_drifts"] = float(_cumulative_stats.get("total_perfect_drifts", 0.0)) + 1.0
-		_evaluate_progress()
+		_evaluate_progress(false)
 
 
 func _on_perfect_action_triggered(action_id: StringName) -> void:
 	if action_id == &"miss_explosion":
 		_run_stats["run_near_misses"] = float(_run_stats.get("run_near_misses", 0.0)) + 1.0
-		_evaluate_progress()
+		_evaluate_progress(false)
 	elif action_id == &"break_attack":
 		_run_stats["run_break_attacks"] = float(_run_stats.get("run_break_attacks", 0.0)) + 1.0
-		_evaluate_progress()
+		_evaluate_progress(false)
 
 
 func _on_super_bomb_triggered(_origin: Vector3, _kills: int) -> void:
 	_cumulative_stats["total_super_bombs"] = float(_cumulative_stats.get("total_super_bombs", 0.0)) + 1.0
-	_evaluate_progress()
+	_evaluate_progress(true)
 
 
 func _on_shop_purchase_completed(category: StringName, _item_id: StringName, _cost_sc: int) -> void:
@@ -121,14 +126,15 @@ func _on_shop_purchase_completed(category: StringName, _item_id: StringName, _co
 		_cumulative_stats["total_upgrades_bought"] = float(_cumulative_stats.get("total_upgrades_bought", 0.0)) + 1.0
 	elif category == &"vehicle":
 		_cumulative_stats["total_vehicles_owned"] = float(SaveManager.get_unlocked_vehicles().size())
-	_evaluate_progress()
+	_evaluate_progress(true)
 
 
-func _evaluate_progress() -> void:
+func _evaluate_progress(persist_progress_only: bool = true) -> void:
 	if _active_missions.is_empty():
 		return
 
 	var changed: bool = false
+	var completed_any: bool = false
 	for i: int in range(_active_missions.size()):
 		var m: Dictionary = _active_missions[i]
 		var stat_key: String = str(m.get("stat", ""))
@@ -151,9 +157,11 @@ func _evaluate_progress() -> void:
 		if cur_val >= target:
 			_complete_slot(i)
 			changed = true
+			completed_any = true
 
 	if changed:
-		_persist_state()
+		if completed_any or persist_progress_only:
+			_persist_state()
 		EventBus.mission_progress_updated.emit(get_active_missions())
 
 

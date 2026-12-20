@@ -63,17 +63,9 @@ func _physics_process(delta: float) -> void:
 			_steer_value = move_toward(_steer_value, target_kb, _keyboard_response_speed * delta)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"pause"):
-		pause_requested.emit()
+func _input(event: InputEvent) -> void:
+	if get_tree() != null and get_tree().paused:
 		return
-	if event.is_action_pressed(&"swipe_left"):
-		swipe_turn_requested.emit(-1)
-		return
-	if event.is_action_pressed(&"swipe_right"):
-		swipe_turn_requested.emit(1)
-		return
-
 	if event is InputEventScreenTouch:
 		var touch_ev: InputEventScreenTouch = event as InputEventScreenTouch
 		if touch_ev.index == 0:
@@ -85,7 +77,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		var drag_ev: InputEventScreenDrag = event as InputEventScreenDrag
 		if drag_ev.index == 0 and _gesture_active:
 			_evaluate_gesture(drag_ev.position, false)
-	elif event is InputEventMouseButton:
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"pause"):
+		pause_requested.emit()
+		return
+	if event.is_action_pressed(&"swipe_left"):
+		swipe_turn_requested.emit(-1)
+		return
+	if event.is_action_pressed(&"swipe_right"):
+		swipe_turn_requested.emit(1)
+		return
+
+	if event is InputEventMouseButton:
 		var mb_ev: InputEventMouseButton = event as InputEventMouseButton
 		if mb_ev.button_index == MOUSE_BUTTON_LEFT:
 			if mb_ev.pressed:

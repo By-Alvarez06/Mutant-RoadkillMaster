@@ -7,6 +7,46 @@ layer = 10
 visible = false
 script = ExtResource("1_ghud")
 
+[node name="TouchZones" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BtnTouchLeft" type="Button" parent="TouchZones"]
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.24
+anchor_right = 0.25
+anchor_bottom = 0.98
+offset_left = 10.0
+offset_top = 0.0
+offset_right = -6.0
+offset_bottom = -10.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 56
+text = "◀"
+
+[node name="BtnTouchRight" type="Button" parent="TouchZones"]
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.75
+anchor_top = 0.24
+anchor_right = 1.0
+anchor_bottom = 0.98
+offset_left = 6.0
+offset_top = 0.0
+offset_right = -10.0
+offset_bottom = -10.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 56
+text = "▶"
+
 [node name="SafeRoot" type="MarginContainer" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
@@ -44,7 +84,7 @@ theme_override_constants/separation = 4
 
 [node name="HPLabel" type="Label" parent="SafeRoot/VBox/TopRow/StatusPanel/Margin/VBox"]
 layout_mode = 2
-text = "ARMOR 2 / 2"
+text = "BLINDAJE 2 / 2"
 
 [node name="HPBar" type="ProgressBar" parent="SafeRoot/VBox/TopRow/StatusPanel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 14)
@@ -55,7 +95,7 @@ show_percentage = false
 
 [node name="EnergyLabel" type="Label" parent="SafeRoot/VBox/TopRow/StatusPanel/Margin/VBox"]
 layout_mode = 2
-text = "ENERGY 0 / 60"
+text = "ENERGÍA 0 / 60"
 
 [node name="EnergyBar" type="ProgressBar" parent="SafeRoot/VBox/TopRow/StatusPanel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 12)
@@ -66,7 +106,7 @@ show_percentage = false
 [node name="ActiveLabel" type="Label" parent="SafeRoot/VBox/TopRow/StatusPanel/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.9, 1, 1)
-text = "No Active Weapon"
+text = "Sin arma activa"
 
 [node name="CenterInfo" type="VBoxContainer" parent="SafeRoot/VBox/TopRow"]
 layout_mode = 2
@@ -77,14 +117,14 @@ alignment = 1
 [node name="DistLabel" type="Label" parent="SafeRoot/VBox/TopRow/CenterInfo"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "0 m (0.00 mi)"
+text = "0 m"
 horizontal_alignment = 1
 
 [node name="CoinsLabel" type="Label" parent="SafeRoot/VBox/TopRow/CenterInfo"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
 theme_override_font_sizes/font_size = 18
-text = "0 SC"
+text = "0 Monedas"
 horizontal_alignment = 1
 
 [node name="SwipeLabel" type="Label" parent="SafeRoot/VBox/TopRow/CenterInfo"]
@@ -92,7 +132,7 @@ visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.15, 1)
 theme_override_font_sizes/font_size = 24
-text = "SWIPE!"
+text = "¡DESLIZA PARA GIRAR!"
 horizontal_alignment = 1
 
 [node name="BannerLabel" type="Label" parent="SafeRoot/VBox/TopRow/CenterInfo"]
@@ -100,7 +140,7 @@ visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.25, 1, 0.45, 1)
 theme_override_font_sizes/font_size = 20
-text = "POWER-UP!"
+text = "¡POTENCIADOR!"
 horizontal_alignment = 1
 
 [node name="RightActions" type="VBoxContainer" parent="SafeRoot/VBox/TopRow"]
@@ -108,10 +148,10 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="BtnPause" type="Button" parent="SafeRoot/VBox/TopRow/RightActions"]
-custom_minimum_size = Vector2(110, 42)
+custom_minimum_size = Vector2(110, 44)
 layout_mode = 2
 focus_mode = 0
-text = "Pause [ESC]"
+text = "Pausa"
 
 [node name="Spacer" type="Control" parent="SafeRoot/VBox"]
 layout_mode = 2
@@ -123,14 +163,6 @@ layout_mode = 2
 size_flags_vertical = 8
 mouse_filter = 2
 
-[node name="BtnTouchLeft" type="Button" parent="SafeRoot/VBox/BottomRow"]
-visible = false
-custom_minimum_size = Vector2(120, 90)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 32
-text = "<"
-
 [node name="CenterBottom" type="HBoxContainer" parent="SafeRoot/VBox/BottomRow"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -140,28 +172,20 @@ alignment = 1
 
 [node name="BtnHeadstart" type="Button" parent="SafeRoot/VBox/BottomRow/CenterBottom"]
 visible = false
-custom_minimum_size = Vector2(150, 46)
+custom_minimum_size = Vector2(165, 48)
 layout_mode = 2
 focus_mode = 0
-text = "Headstart (1)"
+text = "Arranque Rápido (1)"
 
 [node name="BtnSuperHeadstart" type="Button" parent="SafeRoot/VBox/BottomRow/CenterBottom"]
 visible = false
-custom_minimum_size = Vector2(170, 46)
+custom_minimum_size = Vector2(180, 48)
 layout_mode = 2
 focus_mode = 0
-text = "Super Headstart (1)"
+text = "Súper Arranque (1)"
 
 [node name="BtnSuperBomb" type="Button" parent="SafeRoot/VBox/BottomRow/CenterBottom"]
-custom_minimum_size = Vector2(180, 46)
+custom_minimum_size = Vector2(190, 48)
 layout_mode = 2
 focus_mode = 0
-text = "Super Bomb [B] (3)"
-
-[node name="BtnTouchRight" type="Button" parent="SafeRoot/VBox/BottomRow"]
-visible = false
-custom_minimum_size = Vector2(120, 90)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 32
-text = ">"
+text = "Súper Bomba (3)"

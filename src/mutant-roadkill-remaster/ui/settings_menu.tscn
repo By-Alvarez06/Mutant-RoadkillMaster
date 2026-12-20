@@ -26,7 +26,7 @@ grow_vertical = 2
 layout_mode = 2
 
 [node name="Panel" type="PanelContainer" parent="SafeRoot/Center"]
-custom_minimum_size = Vector2(540, 500)
+custom_minimum_size = Vector2(580, 520)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="SafeRoot/Center/Panel"]
@@ -36,49 +36,80 @@ theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 22
 theme_override_constants/margin_bottom = 16
 
-[node name="VBox" type="VBoxContainer" parent="SafeRoot/Center/Panel/Margin"]
+[node name="RootVBox" type="VBoxContainer" parent="SafeRoot/Center/Panel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 
-[node name="TitleLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox"]
+[node name="TitleLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/RootVBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "SETTINGS"
+text = "AJUSTES"
 horizontal_alignment = 1
 
-[node name="ModeRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/VBox"]
+[node name="Scroll" type="ScrollContainer" parent="SafeRoot/Center/Panel/Margin/RootVBox"]
+custom_minimum_size = Vector2(0, 390)
 layout_mode = 2
+size_flags_vertical = 3
 
-[node name="ModeLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox/ModeRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Control Mode:"
-
-[node name="ModeOption" type="OptionButton" parent="SafeRoot/Center/Panel/Margin/VBox/ModeRow"]
-custom_minimum_size = Vector2(230, 36)
-layout_mode = 2
-
-[node name="QualityRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/VBox"]
-layout_mode = 2
-
-[node name="QualityLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox/QualityRow"]
+[node name="VBox" type="VBoxContainer" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Graphics Quality:"
+theme_override_constants/separation = 8
 
-[node name="QualityOption" type="OptionButton" parent="SafeRoot/Center/Panel/Margin/VBox/QualityRow"]
-custom_minimum_size = Vector2(230, 36)
+[node name="ModeRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox"]
 layout_mode = 2
 
-[node name="SensRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/VBox"]
+[node name="ModeLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/ModeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Modo de control:"
+
+[node name="ModeOption" type="OptionButton" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/ModeRow"]
+custom_minimum_size = Vector2(250, 36)
 layout_mode = 2
 
-[node name="SensLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox/SensRow"]
-custom_minimum_size = Vector2(145, 0)
+[node name="TouchOpacityRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox"]
 layout_mode = 2
-text = "Tilt Sensitivity:"
 
-[node name="SensSlider" type="HSlider" parent="SafeRoot/Center/Panel/Margin/VBox/SensRow"]
+[node name="TouchOpacityLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/TouchOpacityRow"]
+custom_minimum_size = Vector2(165, 0)
+layout_mode = 2
+text = "Opacidad táctil:"
+
+[node name="TouchOpacitySlider" type="HSlider" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/TouchOpacityRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.45
+
+[node name="TouchOpacityValue" type="Label" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/TouchOpacityRow"]
+custom_minimum_size = Vector2(105, 0)
+layout_mode = 2
+text = "45%"
+horizontal_alignment = 2
+
+[node name="QualityRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox"]
+layout_mode = 2
+
+[node name="QualityLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/QualityRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Calidad gráfica:"
+
+[node name="QualityOption" type="OptionButton" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/QualityRow"]
+custom_minimum_size = Vector2(250, 36)
+layout_mode = 2
+
+[node name="SensRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox"]
+layout_mode = 2
+
+[node name="SensLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/SensRow"]
+custom_minimum_size = Vector2(165, 0)
+layout_mode = 2
+text = "Sensibilidad giro:"
+
+[node name="SensSlider" type="HSlider" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/SensRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 min_value = 0.4
@@ -86,86 +117,86 @@ max_value = 2.5
 step = 0.05
 value = 1.0
 
-[node name="SensValue" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox/SensRow"]
-custom_minimum_size = Vector2(60, 0)
+[node name="SensValue" type="Label" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/SensRow"]
+custom_minimum_size = Vector2(105, 0)
 layout_mode = 2
 text = "1.00x"
 horizontal_alignment = 2
 
-[node name="InvertCheck" type="CheckBox" parent="SafeRoot/Center/Panel/Margin/VBox"]
+[node name="InvertCheck" type="CheckBox" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox"]
 layout_mode = 2
-text = "Invert Tilt Steering"
+text = "Invertir dirección por inclinación"
 
-[node name="BtnCalibrate" type="Button" parent="SafeRoot/Center/Panel/Margin/VBox"]
+[node name="BtnCalibrate" type="Button" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox"]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
-text = "Calibrate Neutral Tilt"
+text = "Calibrar centro de inclinación"
 
-[node name="VolRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/VBox"]
+[node name="VolRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox"]
 layout_mode = 2
 
-[node name="VolLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox/VolRow"]
-custom_minimum_size = Vector2(145, 0)
+[node name="VolLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/VolRow"]
+custom_minimum_size = Vector2(165, 0)
 layout_mode = 2
-text = "SFX & Engine Vol:"
+text = "Volumen efectos/motor:"
 
-[node name="VolSlider" type="HSlider" parent="SafeRoot/Center/Panel/Margin/VBox/VolRow"]
+[node name="VolSlider" type="HSlider" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/VolRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 1.0
 step = 0.05
 value = 1.0
 
-[node name="VolValue" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox/VolRow"]
-custom_minimum_size = Vector2(60, 0)
+[node name="VolValue" type="Label" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/VolRow"]
+custom_minimum_size = Vector2(105, 0)
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 
-[node name="MusicRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/VBox"]
+[node name="MusicRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox"]
 layout_mode = 2
 
-[node name="MusicLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox/MusicRow"]
-custom_minimum_size = Vector2(145, 0)
+[node name="MusicLabel" type="Label" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/MusicRow"]
+custom_minimum_size = Vector2(165, 0)
 layout_mode = 2
-text = "Music Volume:"
+text = "Volumen música:"
 
-[node name="MusicSlider" type="HSlider" parent="SafeRoot/Center/Panel/Margin/VBox/MusicRow"]
+[node name="MusicSlider" type="HSlider" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/MusicRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 max_value = 1.0
 step = 0.05
 value = 0.65
 
-[node name="MusicValue" type="Label" parent="SafeRoot/Center/Panel/Margin/VBox/MusicRow"]
-custom_minimum_size = Vector2(60, 0)
+[node name="MusicValue" type="Label" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/MusicRow"]
+custom_minimum_size = Vector2(105, 0)
 layout_mode = 2
 text = "65%"
 horizontal_alignment = 2
 
-[node name="AudioChecksRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/VBox"]
+[node name="AudioChecksRow" type="HBoxContainer" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="MuteCheck" type="CheckBox" parent="SafeRoot/Center/Panel/Margin/VBox/AudioChecksRow"]
+[node name="MuteCheck" type="CheckBox" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/AudioChecksRow"]
 layout_mode = 2
-text = "Mute All Audio"
+text = "Silenciar todo el audio"
 
-[node name="MusicMuteCheck" type="CheckBox" parent="SafeRoot/Center/Panel/Margin/VBox/AudioChecksRow"]
+[node name="MusicMuteCheck" type="CheckBox" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox/AudioChecksRow"]
 layout_mode = 2
-text = "Mute Music"
+text = "Silenciar música"
 
-[node name="HapticsCheck" type="CheckBox" parent="SafeRoot/Center/Panel/Margin/VBox"]
+[node name="HapticsCheck" type="CheckBox" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox"]
 layout_mode = 2
 button_pressed = true
-text = "Vibration / Haptics (Mobile)"
+text = "Vibración háptica (móvil)"
 
-[node name="DebugCheck" type="CheckBox" parent="SafeRoot/Center/Panel/Margin/VBox"]
+[node name="DebugCheck" type="CheckBox" parent="SafeRoot/Center/Panel/Margin/RootVBox/Scroll/VBox"]
 layout_mode = 2
-text = "Show Debug Overlay & Mutant Tags [F3]"
+text = "Mostrar panel de diagnóstico y etiquetas"
 
-[node name="BtnClose" type="Button" parent="SafeRoot/Center/Panel/Margin/VBox"]
-custom_minimum_size = Vector2(160, 40)
+[node name="BtnClose" type="Button" parent="SafeRoot/Center/Panel/Margin/RootVBox"]
+custom_minimum_size = Vector2(160, 42)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Close"
+text = "Cerrar"
