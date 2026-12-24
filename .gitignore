@@ -6,3 +6,4 @@ builds/
 *.keystore
 *.jks
 /assets/
+/tools_Asset/
